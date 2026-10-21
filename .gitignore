@@ -1,0 +1,33 @@
+# Only application and data-building source files are included.
+/*
+!/.gitignore
+!/.env.example
+!/requirements.txt
+!/guide_rag/
+
+/guide_rag/*
+!/guide_rag/*.py
+/guide_rag/test_*.py
+
+# Secrets: retain only the empty configuration template.
+.env
+.env.*
+!.env.example
+
+# Python caches, local environments, and editor settings.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.vscode/
+.idea/
+.streamlit/secrets.toml
+
+# Local datasets, downloaded models, vector databases, and work artifacts.
+/data/
+/testmod/
+/experiments/
+/plans/
+*.md
+*.log
