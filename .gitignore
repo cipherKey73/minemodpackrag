@@ -30,4 +30,5 @@ venv/
 /experiments/
 /plans/
 *.md
+!/README.md
 *.log
