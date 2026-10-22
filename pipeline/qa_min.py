@@ -1,4 +1,4 @@
-"""최소 버전 질문 처리 (설계 6단계의 일부만).
+"""최소 버전 질문 처리 (설계 6단계의 일부만). 이름 입구는 name_resolve (2026-10-22).
 
 1. 입구: 이름 사전(lang_en_us 값 그대로)에서 질문 속 구절과 정확히 일치하는 이름 -> 그 키를 쓰는 노드
    (대소문자만 무시. 범위는 Mekanism 4종 네임스페이스)
@@ -71,31 +71,8 @@ INDEX_PREFIXES = ("item:", "block:", "mod:")   # 색인층 청크 (지금 데이
 VECTOR_PREFIXES = INDEX_PREFIXES + ("config:",)
 
 
-# ------------------------------------------------------------------ 1. 이름 사전
-def name_dictionary():
-    """{소문자 이름: [lang 키]}"""
-    d = {}
-    for ns in NAMESPACES:
-        lang = dump_file(ns, "lang_en_us.json")
-        for k, v in (lang.get("entries", {}) if isinstance(lang, dict) else {}).items():
-            d.setdefault(v.strip().lower(), []).append(k)
-    return d
-
-
-def find_entry(question, names, prep_names=None):
-    """질문 준비의 names 를 먼저 이름 사전과 정확 일치로 찾고, 하나도 안 맞으면 영어 질문의 구절로 찾는다."""
-    hits = [(n.strip().lower(), names[n.strip().lower()]) for n in (prep_names or [])
-            if n.strip().lower() in names]
-    words = [] if hits else re.findall(r"[A-Za-z0-9']+", question)
-    for n in range(len(words), 0, -1):          # 긴 구절부터
-        for i in range(len(words) - n + 1):
-            phrase = " ".join(words[i:i + n]).lower()
-            if phrase in names:
-                hits.append((phrase, names[phrase]))
-    keys = sorted({k for _, ks in hits for k in ks})
-    nodes = run("MATCH (n:Node) WHERE n.description_id IN $keys OR n.translation_key IN $keys "
-                "RETURN n.node_id AS id ORDER BY id", keys=keys) if keys else []
-    return hits, [r["id"] for r in nodes]
+# ------------------------------------------------------------------ 1. 이름 입구
+# 질문 준비의 names·mods -> pipeline/name_resolve.py (정확 일치, 실패 때만 임베딩, 2개 이상 모드면 되묻기)
 
 
 class VectorEntry:
@@ -113,9 +90,14 @@ class VectorEntry:
         self.V, self.ids = V[keep], [meta["chunk_ids"][i] for i in keep]
         self.model = load_model(EMBED_MODEL)
 
-    def search(self, question_en, chunks):
+    def search(self, question_en, chunks, namespaces=None):
         qv = self.model.encode([question_en], normalize_embeddings=True, prompt_name="query")[0]
         s = self.V @ qv
+        if namespaces:
+            s = s.copy()
+            for i, cid in enumerate(self.ids):
+                if node_namespace(cid) not in namespaces:
+                    s[i] = -1
         order = self.np.argsort(-s)[:K_FIND]
         hits = [(self.ids[i], round(float(s[i]), 3)) for i in order]
         # 청크 하나를 Item·Block 이 공유하면 두 노드 모두 시작 노드
@@ -123,26 +105,22 @@ class VectorEntry:
         return hits, nodes
 
 
-def item_names(names):
-    """이름 사전에서 아이템·블록 이름만 (lang 키가 item. / block. 으로 시작). 설정 이름·툴팁·일반 단어는 뺀다."""
-    out = {}
-    for n, ks in names.items():
-        ks = [k for k in ks if k.startswith(("item.", "block."))]
-        if ks:
-            out[n] = ks
-    return out
+def node_namespace(node_id):
+    kind, _, rest = node_id.partition(":")
+    return re.split(r"[:/]", rest, maxsplit=1)[0]
 
 
-def name_in_text(text, items):
-    """청크 텍스트 안에 그대로 적힌 아이템·블록 이름 (대소문자만 무시, 단어 경계) -> 그 키를 쓰는 노드.
-    긴 이름이 짧은 이름을 포함하면 긴 것만 (Armored Free Runners 안의 Free Runners 는 따로 세지 않음)."""
+def name_in_text(text, N, ns):
+    """청크 텍스트 안에 그대로 적힌 아이템·블록 이름 (대소문자만 무시, 단어 경계) -> 그 이름의 노드.
+    이름 사전은 name_resolve.Names (모든 Item·Block 의 name_en). 후보는 설정 청크와 같은 모드(ns)의 노드만.
+    긴 이름이 짧은 이름을 포함하면 긴 것만."""
     low = text.lower()
-    found = [n for n in items if re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", low)]
+    found = [n for n, ids in N.items.items()
+             if any(node_namespace(i) == ns for i in ids)
+             and re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", low)]
     found = [n for n in found if not any(n != m and n in m for m in found)]
-    keys = sorted({k for n in found for k in items[n]})
-    nodes = run("MATCH (n:Node) WHERE n.description_id IN $keys OR n.translation_key IN $keys "
-                "RETURN n.node_id AS id ORDER BY id", keys=keys) if keys else []
-    return sorted(found), [r["id"] for r in nodes]
+    nodes = sorted({i for n in found for i in N.items[n] if node_namespace(i) == ns})
+    return sorted(found), nodes
 
 
 # ------------------------------------------------------------------ 2. 따라가기
@@ -404,7 +382,9 @@ def answer(llm, question, collected):
              f"has not been collected yet. Per-mod source status: {json.dumps(avail)}. "
              "You may use basic vanilla Minecraft common knowledge (for example 20 ticks = 1 second) only "
              "when the evidence does not contain it, and you must say so: write each such fact in "
-             "common_knowledge_used and mark it in the answer as (common knowledge). "
+             "common_knowledge_used and mark it in the answer as (common knowledge). Behavior, formulas and numbers of mods "
+             "(for example how upgrades change processing time) are never common knowledge: if the evidence does not "
+             "show them, say they could not be confirmed from the evidence and do not give a number. "
              "Copy evidence ids exactly as written after '### '. "
              "Return JSON: {\"answer\": string, \"evidence_ids\": [chunk ids you used], "
              "\"common_knowledge_used\": [facts not found in the evidence]}."},
@@ -419,39 +399,91 @@ def answer(llm, question, collected):
 
 
 # ------------------------------------------------------------------ 실행
+def is_korean(text):
+    return bool(re.search(r"[가-힣]", text))
+
+
+def ask_message(question, asks, N):
+    """되묻기 문장. 원래 질문의 언어로 (한국어 / 그 밖은 영어)."""
+    ko = is_korean(question)
+    lines = []
+    for a in asks:
+        if a["status"] == "unrecognized":
+            lines.append(f"'{a['name']}'을(를) 찾지 못했습니다. 게임에 표기되는 정확한 이름을 적어 주세요." if ko else
+                         f"Could not find '{a['name']}'. Please write the exact in-game name.")
+        else:
+            mods = sorted(a["candidates"]) if "candidates" in a else [m.removeprefix("mod:") for m in a["mods"]]
+            names = [N.mod_display.get(m, m) for m in mods]
+            lines.append(f"'{a['name']}'이(가) 여러 모드에 있습니다: {', '.join(names)}. 어느 모드의 것인가요?" if ko else
+                         f"'{a['name']}' exists in several mods: {', '.join(names)}. Which one do you mean?")
+    return "\n".join(lines)
+
+
+def resolve(prep, N, mod, log):
+    """질문 준비 결과 -> (이름 시작 노드, 모드 네임스페이스, 되물을 것).
+    mod: 사용자가 모드 드롭다운에서 고른 모드 이름. 없으면 질문 속 모드 이름으로 채운다."""
+    asks, mod_ids = [], []
+    for m in ([mod] if mod else prep["mods"]):
+        r = N.resolve_mod(m)
+        log.append(f"mod({'dropdown' if mod else 'question'}): {json.dumps(r, ensure_ascii=False)}")
+        if r["status"] == "ok":
+            mod_ids += r["mods"]
+        else:
+            asks.append(r)
+    start = []
+    for n in prep["names"]:
+        r = N.resolve_item(n, mod_ids)
+        log.append(f"name: {json.dumps(r, ensure_ascii=False)}")
+        if r["status"] == "ok":
+            start += [x for x in r["nodes"] if x not in start]
+        else:
+            asks.append(r)
+    return start, {m.removeprefix("mod:") for m in mod_ids}, asks
+
+
 def main():
     import sys
+    from pipeline.name_resolve import Names
     questions = QUESTIONS if "--v1" in sys.argv else QUESTIONS_V2
-    names, chunks, llm = name_dictionary(), Chunks(), client()
-    items = item_names(names)
+    # --mod 이름: 모드 드롭다운을 고른 것과 같다. 질문에 "mod" 가 있으면 그것을 쓴다
+    cli_mod = sys.argv[sys.argv.index("--mod") + 1] if "--mod" in sys.argv else None
+    chunks, llm = Chunks(), client()
     vec = VectorEntry()
+    N = Names(model=vec.model)
     results = []
     for item in questions:
         q, log = item["q"], []
+        mod = item.get("mod", cli_mod)
         prep, _ = prepare(llm, MODEL, q)
         log.append(f"prep: {json.dumps(prep, ensure_ascii=False)}")
+        name_start, nss, asks = resolve(prep, N, mod, log)
+        if asks:
+            log.append("ask: 이름 인식 실패 또는 후보 여러 개, 검색하지 않고 되물음")
+            results.append({"question": q, "expected": item["expect"], "expected_ids": item["expect_ids"],
+                            "mod": mod, "ask": ask_message(q, asks, N), "answer": None, "evidence_ids": [],
+                            "log": log})
+            print(json.dumps({k: results[-1][k] for k in ("question", "ask", "log")}, ensure_ascii=False, indent=1))
+            continue
         if prep["type"] == "list":
             log.append("list: 목록형 경로는 아직 없음, 조회형으로 처리")
         q = prep["question_en"]
-        hits, name_start = find_entry(q, names, prep["names"])
-        log.append(f"entry(name): {[(p, ks) for p, ks in hits]} -> {name_start}")
-        vhits, vec_start = vec.search(q, chunks)
-        log.append(f"entry(vector, top{K_FIND}, >= {THETA_FIND}): {vhits} -> {vec_start}")
+        log.append(f"entry(name): {name_start}")
+        vhits, vec_start = vec.search(q, chunks, nss or None)
+        log.append(f"entry(vector, top{K_FIND}, >= {THETA_FIND}, mods={sorted(nss) or 'all'}): {vhits} -> {vec_start}")
         # 벡터로 들어온 설정 청크의 텍스트에 적힌 아이템 이름 -> 아이템 노드도 시작 노드
         text_start = []
         for cid, sc in vhits:
             if sc >= THETA_FIND and cid.startswith("config:"):
-                found, nodes = name_in_text(chunks.by_id[cid]["text"], items)
+                found, nodes = name_in_text(chunks.by_id[cid]["text"], N, node_namespace(cid))
                 log.append(f"entry(name in {cid}): {found} -> {nodes}")
                 text_start += [n for n in nodes if n not in text_start]
-        start = name_start + [n for n in vec_start + text_start if n not in name_start]   # 이름 일치가 우선
-        start = list(dict.fromkeys(start))
+        start = list(dict.fromkeys(name_start + vec_start + text_start))   # 이름 일치가 우선
         reached, paths = walk(start)
         collected = chunks.for_nodes(reached)
         log.append(f"walk: 노드 {len(reached)}개, 청크 {len(collected)}개")
         explore_code(llm, q, collected, chunks, log, events=[n for n in reached if n.startswith("event:")])
         ans, usage = answer(llm, q, collected)
-        results.append({"question": q, "expected": item["expect"], "expected_ids": item["expect_ids"],
+        results.append({"question": q, "expected": item["expect"], "expected_ids": item["expect_ids"], "mod": mod,
                         "answer": ans.get("answer"), "evidence_ids": ans.get("evidence_ids", []),
                         "evidence_ids_rejected": ans.get("evidence_ids_rejected", []),
                         "common_knowledge_used": ans.get("common_knowledge_used", []),
