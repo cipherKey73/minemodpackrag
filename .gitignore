@@ -9,6 +9,15 @@
 !/guide_rag/*.py
 /guide_rag/test_*.py
 
+# Graph RAG pipeline code and the mod license table it reads. Mod source originals (sources/) stay out.
+!/pipeline/
+/pipeline/*
+!/pipeline/*.py
+!/pipeline/*.yaml
+!/docs/
+/docs/*
+!/docs/mod_sources.csv
+
 # Secrets: retain only the empty configuration template.
 .env
 .env.*

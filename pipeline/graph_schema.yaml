@@ -1,0 +1,52 @@
+# 그래프 구조 설정. 새 노드 종류·새 관계가 들어오면 코드가 아니라 이 파일만 고친다.
+# 사용자가 승인한 내용만 둔다 (CLAUDE.md 원칙: LLM이 임의로 정한 정보 금지).
+
+# 덤프 모드별 폴더의 파일 -> 노드. 레코드 1개 = 노드 1개, 필드 = 속성.
+# node_id = "<prefix>:<레코드의 key 값>"  (relations.json 의 ID 형식과 같아야 한다)
+# 목록에 없는 파일은 적재하지 않고 load_report.json 의 unknown_dump_files 에 나온다.
+node_files:
+  items.json:              {label: Item,            prefix: item,              key: id,   index: true}
+  blocks.json:             {label: Block,           prefix: block,             key: id,   index: true}
+  block_entity_types.json: {label: BlockEntityType, prefix: block_entity_type, key: id,   index: false}
+  classes.json:            {label: Class,           prefix: class,             key: name, index: false}
+  recipes.json:            {label: Recipe,          prefix: recipe,            key: id,   index: false}
+  jei_categories.json:     {label: JeiCategory,     prefix: jei_category,      key: uid,  index: false}
+  # 덤프 v3 이후 예: fluids.json: {label: Fluid, prefix: fluid, key: id, index: true}
+
+# 형식이 달라 따로 읽는 파일 (코드에 처리 방식이 있음): mod.json, configs.json, tags.json
+# 노드가 아닌 파일: lang_en_us.json (청크의 description 에만), relations.json (관계), failures.json (덤프 추출 실패 기록)
+special_files: [mod.json, configs.json, tags.json, lang_en_us.json, relations.json, failures.json]
+
+# 관계 끝점에만 나오는 ID -> 연결점 노드 라벨 (속성은 node_id, index 뿐). 라벨은 설계 5단계의 것
+endpoint_labels:
+  recipe_type: RecipeType
+  mod: Mod
+  class: Class
+  block_entity_type: BlockEntityType
+  tag: Tag
+  fluid: Fluid
+  chemical: Chemical
+  entity: Entity
+  dimension: Dimension
+  biome: Biome
+  structure: Structure
+  enchantment: Enchantment
+  effect: Effect
+  attribute: Attribute
+  loot_table: LootTable
+
+# 색인층 (index=true) 라벨. 연결점 노드로 만들어질 때도 이 값을 쓴다
+index_labels: [Item, Block, Event, Fluid, Chemical, Entity, Dimension, Biome, Structure,
+               Enchantment, Effect, Attribute, Quest, Chapter]
+
+# 승인된 관계 이름 (relations.json 원본 이름). 목록에 없는 관계도 원본 이름 그대로 적재하고,
+# load_report.json 의 unapproved_relations 에 나온다. 사용자가 승인하면 여기에 추가한다.
+approved_relations: [consumes, produces, has_recipe_type, uses_serializer, instance_of, places_block,
+                     creates_block_entity, valid_for_block, creates_instance_of, extends, implements,
+                     references_config, contains, shows_recipe, has_workstation, processed_by,
+                     depends_on_required, depends_on_optional, depends_on_incompatible, depends_on_discouraged]
+
+# 소스에서 만드는 관계 (임시 이름, 사용자가 이름을 정할 때까지)
+source_relations:
+  class_method: TMP_CLASS_METHOD
+  # Method -> Event 는 만들지 않음 (Event 에서 코드로는 find_usages)
