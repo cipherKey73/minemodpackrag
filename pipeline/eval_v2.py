@@ -97,13 +97,20 @@ def score(gold, chunks, llm, model, N, mode):
             rows.append({"id": g["id"], "skip": "refuse"})
             continue
         try:
-            r = qa_v2.ask(g["q"], chunks, llm, model, N)
+            r = qa_v2.ask(g["q"], chunks, llm, model, N, g.get("mod"))
         except Exception as e:
             rows.append({"id": g["id"], "error": f"{type(e).__name__}: {e}"})
             continue
         row = {"id": g["id"], "asked": "ask" in r, "timing": r.get("timing"), "log": r.get("log")}
         if r.get("paths") is not None:
             row["noise"] = noise(r["paths"], g["nodes"])
+        ev = (r.get("stages") or {}).get("evidence_chunks")
+        if ev is not None:   # 근거 정밀도: 정답 노드를 담은 청크 수, 첫 정답 청크 순위, 토큰
+            golds = [i for i, c in enumerate(ev, 1) if any(hit(x, c["nodes"]) for x in g["nodes"])]
+            row["precision"] = {"chunks": len(ev), "gold_chunks": len(golds),
+                                "first_gold_rank": golds[0] if golds else None,
+                                "tokens": sum(c["tokens"] for c in ev),
+                                "gold_tokens": sum(ev[i - 1]["tokens"] for i in golds)}
         if expect == "ask":
             row["pass"] = "ask" in r
             rows.append(row)
@@ -123,14 +130,16 @@ def score(gold, chunks, llm, model, N, mode):
             totals[s][1] += len(g["nodes"])
         rows.append(row)
         walks = " ".join(l.split(": ", 1)[1].split(", ")[-1] for l in (r.get("log") or []) if l.startswith("walk["))
-        nz = row.get("noise") or {}
+        nz, pr = row.get("noise") or {}, row.get("precision") or {}
         progress(f"[{mode}] {i}/{len(gold)} {g['id']} {(r.get('timing') or {}).get('total_s')}초 "
                  f"(따라가기 DB {walks or '-'}) 입구 {row.get('entry')} 도착 {row.get('reached')} "
-                 f"근거 {row.get('evidence')} 담은 노드 {nz.get('nodes', '-')} 중 정답 {nz.get('gold', '-')}")
+                 f"근거 {row.get('evidence')} | 담은 노드 {nz.get('nodes', '-')} 중 정답 {nz.get('gold', '-')} | "
+                 f"근거 청크 {pr.get('chunks', '-')}개 중 정답 {pr.get('gold_chunks', '-')}, "
+                 f"첫 정답 {pr.get('first_gold_rank', '-')}번째, {pr.get('tokens', '-')} 토큰")
     # 표
     cols = [s for s in STAGES if not (s == "answer" and qa_v2.NO_ANSWER)]
-    print("\n| # | " + " | ".join(cols) + " | 비고 |")
-    print("|---|" + "---|" * (len(cols) + 1))
+    print(f"\n[{mode}]\n| # | " + " | ".join(cols) + " | 근거 청크 | 정답 청크 | 첫 정답 | 토큰 | 비고 |")
+    print("|---|" + "---|" * (len(cols) + 5))
     for r in rows:
         if "skip" in r or "error" in r:
             print(f"| {r['id']} | " + " | ".join("-" for _ in cols) + f" | {r.get('skip') or r['error'][:60]} |")
@@ -138,8 +147,15 @@ def score(gold, chunks, llm, model, N, mode):
             print(f"| {r['id']} | " + " | ".join("-" for _ in cols) + f" | 되묻기 {'통과' if r['pass'] else '실패'} |")
         else:
             note = "되물음(실패)" if r["asked"] else ""
-            print(f"| {r['id']} | " + " | ".join(r.get(c, "0/?") for c in cols) + f" | {note} |")
-    print("| 합계 | " + " | ".join(f"{totals[c][0]}/{totals[c][1]}" for c in cols) + " | |")
+            pr = r.get("precision") or {}
+            print(f"| {r['id']} | " + " | ".join(r.get(c, "0/?") for c in cols) +
+                  f" | {pr.get('chunks', '-')} | {pr.get('gold_chunks', '-')} | {pr.get('first_gold_rank') or '-'} "
+                  f"| {pr.get('tokens', '-')} | {note} |")
+    prs = [r["precision"] for r in rows if r.get("precision")]
+    ch, gc, tk = (sum(p[k] for p in prs) for k in ("chunks", "gold_chunks", "tokens"))
+    print("| 합계 | " + " | ".join(f"{totals[c][0]}/{totals[c][1]}" for c in cols) +
+          f" | {ch} | {gc} ({gc / max(ch, 1):.0%}) | | {tk} (평균 {tk // max(len(prs), 1)}) | |")
+    totals["precision"] = {"chunks": ch, "gold_chunks": gc, "tokens": tk}
     tag = f"{qa_min.MODEL}_{mode.replace(':', '')}{'' if qa_v2.NO_ANSWER else '_answer'}"
     out = BUILD.parent / "eval" / f"eval_{tag}.json"
     out.write_text(json.dumps({"totals": totals, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")

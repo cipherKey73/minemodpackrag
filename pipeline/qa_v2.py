@@ -74,6 +74,18 @@ def ns_of(nid):
     return re.split(r"[:/#@]", rest, maxsplit=1)[0]
 
 
+_ENC = None
+
+
+def n_tokens(text):
+    """답변 LLM 에 보내는 근거 크기 확인용 (cl100k 기준)"""
+    global _ENC
+    if _ENC is None:
+        import tiktoken
+        _ENC = tiktoken.get_encoding("cl100k_base")
+    return len(_ENC.encode(text, disallowed_special=()))
+
+
 # ------------------------------------------------------------------ 청크와 벡터
 _TOK = re.compile(r"[A-Za-z][a-z]+|[A-Z]+(?![a-z])|\d+")
 
@@ -221,7 +233,7 @@ def walk(start, frontier, namespaces, qv, chunks, log):
         hop_types, slot_rels, keep = types, SLOT_RELS, None
         if EDGE_SCORE:
             # 1단계: 지금 갈 수 있는 관계 종류만 (이웃을 펼치지 않아 싸다) -> 의미 점수로 고른다
-            kinds = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+            kinds = run("UNWIND $ids AS id MATCH (a:Node {node_id: id})-[r]-(b:Node) WHERE type(r) IN $types "
                         "RETURN DISTINCT [l IN labels(a) WHERE l <> 'Node'] AS la, type(r) AS rel, "
                         "startNode(r) = a AS out, b:JeiSlotList AS slot", ids=frontier, types=types)
             cand = {}
@@ -242,9 +254,23 @@ def walk(start, frontier, namespaces, qv, chunks, log):
             log.append(f"edges[{hop}] {EDGE_PICK}: {[(h, round(sc, 3)) for h, sc in keep.items()]}")
             hop_types = sorted({cand[h][0] for h in keep})
             slot_rels = sorted({cand[h][1] for h in keep if cand[h][1]}) or ["-"]
+        def per_node(cy, **kw):
+            """출발 노드마다 따로 묻고 합친다 (여러 개를 한 번에 물으면 DB 가 나쁜 계획을 골라 수십 초 걸림, H7)"""
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(8) as ex:
+                parts = list(ex.map(lambda i: run(cy, ids=[i], **kw), frontier))
+            return [r for p in parts for r in p]
+
+        # 칸 목록이 HUB_CAP 개를 넘는 (노드, 관계) 는 DB 가 다 펼치기 전에 따로 뺀다 (흔한 재료: 선인장 등)
+        fwd_only = [] if EDGE_SCORE else FORWARD_ONLY
+        big = [r for r in per_node("UNWIND $ids AS id MATCH (a:Node {node_id: id})-[r]-(b:JeiSlotList) WHERE type(r) IN $types "
+                              "WITH a, type(r) AS rel, count(b) AS nb WHERE nb > $cap "
+                              "RETURN a.node_id AS a, rel, nb", types=hop_types, cap=HUB_CAP)]
         # 2단계: (출발 노드, 관계, 방향) 묶음마다 이웃 수와 이웃 목록 (최대 HUB_FETCH) -> 허브 판정은 묶음 단위
-        rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+        rows = per_node("UNWIND $ids AS id MATCH (a:Node {node_id: id})-[r]-(b:Node) WHERE type(r) IN $types "
                    "AND NOT (type(r) IN $fwd_only AND startNode(r) <> a) "
+                   "AND NOT (b:JeiSlotList AND a.node_id + '|' + type(r) IN $big) "
+                   "AND NOT (b:JeiSlotList AND COUNT { (b)--() } > $fetch) "
                    "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
                    "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
                    "WITH a, type(r) AS rel, startNode(r) = a AS out, b:JeiSlotList AS slot, type(r2) AS rel2, "
@@ -252,8 +278,23 @@ def walk(start, frontier, namespaces, qv, chunks, log):
                    "WHERE t IS NOT NULL "
                    "RETURN a.node_id AS a, [l IN labels(a) WHERE l <> 'Node'] AS la, rel, out, slot, rel2, out2, "
                    "count(DISTINCT t) AS n, collect(DISTINCT t)[..$fetch] AS ts",
-                   ids=frontier, types=hop_types, slot=slot_rels, fetch=HUB_FETCH,
-                   fwd_only=[] if EDGE_SCORE else FORWARD_ONLY)
+                   types=hop_types, slot=slot_rels, fetch=HUB_FETCH, fwd_only=fwd_only,
+                   big=[f"{b['a']}|{b['rel']}" for b in big])
+        for b in big:   # 칸 목록 허브: 칸 목록 HUB_FETCH 개까지만 펼쳐서 후보를 모은다 (n 은 칸 목록 수)
+            for r in run("MATCH (a:Node {node_id: $a})-[r]-(b:JeiSlotList) WHERE type(r) = $rel "
+                         "WITH a, r, b LIMIT $fetch "
+                         "MATCH (b)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
+                         "AND ($rel = 'ingredients') <> (type(r2) = 'ingredients') "
+                         "RETURN startNode(r) = a AS out, type(r2) AS rel2, startNode(r2) = b AS out2, "
+                         "collect(DISTINCT c.node_id)[..$fetch] AS ts",
+                         a=b["a"], rel=b["rel"], slot=slot_rels, fetch=HUB_FETCH):
+                rows.append({"a": b["a"], "rel": b["rel"], "out": r["out"], "slot": True, "rel2": r["rel2"],
+                             "out2": r["out2"], "n": max(b["nb"], len(r["ts"])), "ts": r["ts"]})
+        giant = per_node("UNWIND $ids AS id MATCH (a:Node {node_id: id})-[r]-(b:JeiSlotList) WHERE type(r) IN $types "
+                         "WITH a, type(r) AS rel, b, COUNT { (b)--() } AS d WHERE d > $fetch "
+                         "RETURN a.node_id AS a, rel, count(b) AS nb, max(d) AS d", types=hop_types, fetch=HUB_FETCH)
+        for g in giant:   # 펼치지 않은 칸 목록 (예: 레시피 17만 개가 같이 쓰는 칸)
+            hubs.append(f"[{hop}] {short(g['a'])} -{g['rel']}-[slots] 칸 목록 {g['nb']}개가 각각 연결 {g['d']}개 -> 건너뜀")
         t_db = time.time() - t_h
         groups = []
         for r in rows:
@@ -430,7 +471,7 @@ OPS = {"==": lambda a, b: a == b, "!=": lambda a, b: a != b, ">": lambda a, b: a
 def list_path(start, filters, model, log):
     """입구에서 1걸음 이웃을 관계별로 묶어 LLM 없이 나열한다. 칸 목록은 걸음에 넣지 않는다.
     어느 관계를 고를지(관계 의미 유사도 θ_edge)는 간선 의미 문장이 v2 이름으로 정해진 뒤에 붙인다 -> 지금은 전부"""
-    rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+    rows = run("UNWIND $ids AS id MATCH (a:Node {node_id: id})-[r]-(b:Node) WHERE type(r) IN $types "
                "AND NOT (type(r) IN $fwd_only AND startNode(r) <> a) "
                "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
                "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
@@ -512,6 +553,11 @@ def main():
         k = args.index("--model")
         qa_min.MODEL = args[k + 1]
         del args[k:k + 2]
+    ui_mod = None   # --mod 이름: 스트림릿 모드 드롭다운을 고른 것과 같다 (범위를 그 모드로 한정)
+    if "--mod" in args:
+        k = args.index("--mod")
+        ui_mod = args[k + 1]
+        del args[k:k + 2]
     out_name = f"qa_v2_results_{qa_min.MODEL}{'_serial' if SERIAL_TOOLS else ''}{'_edge' if EDGE_SCORE else ''}.json"
     if args and args[0] == "--file":
         qs = [l.strip() for l in open(args[1], encoding="utf-8") if l.strip() and not l.startswith(("[", "검증"))]
@@ -521,7 +567,7 @@ def main():
     results = []
     for q in qs:
         try:
-            results.append(ask(q, chunks, llm, model, N))
+            results.append(ask(q, chunks, llm, model, N, ui_mod))
         except Exception as e:   # 한 질문 실패가 나머지를 막지 않게
             results.append({"question": q, "error": f"{type(e).__name__}: {e}"})
             print("ERROR", q, e, flush=True)
@@ -660,24 +706,32 @@ def _tag_fallback(name, log):
     return out
 
 
-def resolve_v2(prep, N, log):
-    asks, mod_ids = [], set()
-    for m in prep["mods"]:
+def resolve_v2(prep, N, log, ui_mod=None):
+    """모드 규칙 (2026-10-23 사용자 결정)
+    A. 드롭다운(ui_mod)으로 모드를 골랐으면 범위를 그 모드(+애드온)로 한정한다. 다른 모드 것을 물은 건 사용자 잘못.
+    B. 드롭다운이 없으면 질문 속 모드 이름은 같은 이름이 여럿일 때 고르는 데만 쓴다.
+       이름이 하나로 찾아졌는데 말한 모드가 틀렸으면 진행하고 답에서 바로잡는다 (예: 니트로 크리스탈은 Powah).
+       모드도 모르고 이름도 못 찾으면 되묻는다.
+    -> (이름 시작 노드, 모드 네임스페이스, 되물을 것, 한정 여부, 답에 넣을 정정 문장들)"""
+    asks, mod_ids, unknown_mods, notes = [], set(), [], []
+    for m in ([ui_mod] if ui_mod else prep["mods"]):
         r = N.resolve_mod(m)
-        log.append(f"mod: {json.dumps(r, ensure_ascii=False)}")
-        if r["status"] == "ok":
-            mod_ids |= set(r["mods"])
-        else:
-            asks.append(r)
+        log.append(f"mod({'dropdown' if ui_mod else 'question'}): {json.dumps(r, ensure_ascii=False)}")
+        mod_ids |= set(r["mods"])
+        if r["status"] != "ok":
+            unknown_mods.append(r)
+    if ui_mod and unknown_mods:
+        return [], set(), unknown_mods, False, notes
     named = {short(m).removeprefix("mod:") for m in mod_ids}
     if mod_ids:
         fam = mod_family(mod_ids)
         log.append(f"mod family: {sorted(short(m) for m in fam)}")
         mod_ids = fam
     family = {short(m).removeprefix("mod:") for m in mod_ids}
-    start = []
+    start, missing = [], []
     for n in prep["names"]:
-        r = N.resolve_item(n)          # 모드로 거르지 않는다 (바닐라 Phantom 처럼 모드 밖 이름도 잡히게)
+        # B: 모드로 거르지 않는다 (바닐라 Phantom 처럼 모드 밖 이름도 잡히게). A: 고른 모드 안에서만
+        r = N.resolve_item(n, sorted(f"mod:{x}" for x in family) if ui_mod else ())
         nodes = r["nodes"]
         # 퀘스트 제목은 아이템·몹 등 다른 이름이 없을 때만 (제목이 아이템 이름과 겹치는 경우가 많음)
         if any(not short(x).startswith("quest:") for x in nodes):
@@ -706,11 +760,21 @@ def resolve_v2(prep, N, log):
                    f"-> {[short(x) for x in r['nodes']][:8]}")
         if r["status"] == "ok":
             start += [x for x in r["nodes"] if x not in start]
+            outside = sorted({ns_of(x) for x in r["nodes"]} - family) if (named or unknown_mods) and not ui_mod else []
+            if outside and not any(ns_of(x) in family for x in r["nodes"]):
+                said = ", ".join(prep["mods"])
+                real = ", ".join(N.mod_display.get(o, o) for o in outside)
+                notes.append(f"The user said the mod is '{said}', but '{n}' belongs to the mod '{real}'. "
+                             f"Politely correct this at the start of the answer.")
+                log.append(f"name {n}: 말한 모드({said})가 아니라 {real} -> 답에서 정정")
         elif r["status"] == "ambiguous":
             asks.append(r)
         else:
+            missing.append(n)
             log.append(f"name {n}: 사전에 없음 -> 되묻지 않고 벡터 입구로")
-    return start, family, asks
+    if unknown_mods and missing:   # 모드도 모르고 이름도 못 찾음 -> 되묻기 (H2)
+        asks += unknown_mods
+    return start, family, asks, bool(ui_mod), notes
 
 
 # ------------------------------------------------------------------ 채점용 (eval_v2.py)
@@ -732,10 +796,10 @@ LLM_STATS = {"calls": 0, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens"
 SERIAL_TOOLS = "--serial-tools" in sys.argv   # 속도 비교용 (병렬 도구 호출 전 방식)
 
 
-def ask(q, chunks, llm, model, N):
+def ask(q, chunks, llm, model, N, ui_mod=None):
     LLM_STATS.update(calls=0, seconds=0.0, prompt_tokens=0, completion_tokens=0)
     t0 = time.time()
-    r = _ask(q, chunks, llm, model, N)
+    r = _ask(q, chunks, llm, model, N, ui_mod)
     r["timing"] = {"total_s": round(time.time() - t0, 1), "llm_calls": LLM_STATS["calls"],
                    "llm_s": round(LLM_STATS["seconds"], 1), "prompt_tokens": LLM_STATS["prompt_tokens"],
                    "completion_tokens": LLM_STATS["completion_tokens"], "model": qa_min.MODEL}
@@ -743,23 +807,24 @@ def ask(q, chunks, llm, model, N):
     return r
 
 
-def _ask(q, chunks, llm, model, N):
+def _ask(q, chunks, llm, model, N, ui_mod=None):
     if True:
         log = []
         prep = cached_prep(llm, q)
         log.append(f"prep: {json.dumps(prep, ensure_ascii=False)}")
-        name_start, nss, asks = resolve_v2(prep, N, log)
+        name_start, nss, asks, scoped, notes = resolve_v2(prep, N, log, ui_mod)
         if asks:
             r = {"question": q, "ask": qa_min.ask_message(q, asks, N), "log": log}
             print(json.dumps(r, ensure_ascii=False, indent=1), flush=True)
             return r
         qe = prep["question_en"]
-        hits, vec_start = chunks.search(model, qe)   # 모드로 거르지 않음 (검토 의견, 2026-10-23 승인)
+        # 질문 속 모드로는 거르지 않음 (검토 의견). 드롭다운으로 고른 모드면 그 범위 안에서만
+        hits, vec_start = chunks.search(model, qe, nss if scoped else None)
         if K_BM25:   # 단어 일치 입구 (시험): 질문 영어 + 뽑은 이름
             bh, bn = chunks.bm25(" ".join([qe] + prep["names"]), K_BM25)
             log.append(f"entry(bm25): {[(short(c), s) for c, s in bh]}")
             vec_start += [n for n in bn if n not in vec_start]
-        if nss and K_MOD:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
+        if nss and K_MOD and not scoped:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
             mh, mn = chunks.search(model, qe, nss, k=K_MOD, theta=THETA_MOD)
             log.append(f"entry(mod vector): {[(short(c), s) for c, s in mh]}")
             vec_start += [n for n in mn if n not in vec_start]
@@ -794,11 +859,14 @@ def _ask(q, chunks, llm, model, N):
         collected = {k: collected[k] for k in order if k in collected}
         log.append(f"walk: 노드 {len(reached)}개, 근거 {len(collected)}개")
         stages = {"entry": [short(n) for n in start], "reached": [short(n) for n in reached],
-                  "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]})}
+                  "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]}),
+                  # 근거 청크 순서대로 (채점: 정답 청크 비율, 첫 정답 순위, 토큰)
+                  "evidence_chunks": [{"id": short(k), "nodes": [short(n) for n in c["node_ids"]],
+                                       "tokens": n_tokens(c["text"])} for k, c in collected.items()]}
         if NO_ANSWER:   # 단계별 채점용: 답변·코드 도구 LLM 을 부르지 않는다
             return {"question": q, "question_en": qe, "stages": stages, "log": log, "paths": paths}
         explore_code(llm, qe, collected, log)
-        ans, usage = qa_min.answer(llm, qe, collected)
+        ans, usage = qa_min.answer(llm, "\n".join([qe] + notes), collected)
         r = {"question": q, "question_en": qe, "answer": ans.get("answer"),
              "evidence_ids": [short(i) for i in ans.get("evidence_ids", [])],
              "common_knowledge_used": ans.get("common_knowledge_used", []),
