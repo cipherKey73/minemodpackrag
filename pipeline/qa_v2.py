@@ -166,7 +166,7 @@ def find_definition(name, in_class=None):
                 continue
             hits = [(c["file"], ln) for ln, t in enumerate(
                 (SOURCES / c["file"]).read_text(encoding="utf-8", errors="replace").split("\n"), 1)
-                if c["lo"] <= ln <= c["hi"] and any(p.search(t) for p in pats)
+                if c["lo"] <= ln <= c["hi"] and name in t and any(p.search(t) for p in pats)
                 and not t.strip().startswith(("//", "*", "return"))]
             if hits:
                 found, scope = hits, f"class_chain:{short(c['id'])} (distance {c['d']})"
@@ -179,7 +179,8 @@ def find_definition(name, in_class=None):
             for p in root.rglob("*.java"):
                 rel = str(p.relative_to(SOURCES)).replace("\\", "/")
                 for ln, t in enumerate(p.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
-                    if any(pt.search(t) for pt in pats) and not t.strip().startswith(("//", "*", "return")):
+                    # 이름이 든 줄만 정규식 검사 (긴 줄에서 선언 정규식이 오래 걸려 질문 하나가 20분 멈춘 적 있음)
+                    if name in t and len(t) < 400 and any(pt.search(t) for pt in pats)                             and not t.strip().startswith(("//", "*", "return")):
                         found.append((rel, ln))
             scope = f"repo:{root.name}"
     added = {}
