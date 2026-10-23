@@ -446,8 +446,6 @@ def format_list(groups):
 
 
 def main():
-    from pipeline.name_resolve import Names
-    from pipeline.step4_embed import load_model
     args = [a for a in sys.argv[2:] if a not in ("--serial-tools", "--edge-score")]
     # --model 이름: 답변·준비 LLM 을 바꿔 비교 (기본은 .env 의 GMS_MODEL)
     if "--model" in args:
@@ -459,6 +457,23 @@ def main():
         qs = [l.strip() for l in open(args[1], encoding="utf-8") if l.strip() and not l.startswith(("[", "검증"))]
     else:
         qs = args
+    chunks, llm, model, N = setup()
+    results = []
+    for q in qs:
+        try:
+            results.append(ask(q, chunks, llm, model, N))
+        except Exception as e:   # 한 질문 실패가 나머지를 막지 않게
+            results.append({"question": q, "error": f"{type(e).__name__}: {e}"})
+            print("ERROR", q, e, flush=True)
+    out = BUILD / out_name
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("->", out)
+
+
+def setup():
+    """청크·벡터, LLM(호출 수 기록), 임베딩 모델, 이름 사전을 준비한다"""
+    from pipeline.name_resolve import Names
+    from pipeline.step4_embed import load_model
     chunks, llm = Chunks(), qa_min.client()
     # LLM 호출 수·시간을 질문마다 기록 (속도 개선 전후 비교용)
     raw_create = llm.chat.completions.create
@@ -489,16 +504,7 @@ def main():
             N.mod_display.setdefault(short_k, N.mod_display.pop(k, short_k))
     extend_names(N)
     qa_min.code_availability = source_status
-    results = []
-    for q in qs:
-        try:
-            results.append(ask(q, chunks, llm, model, N))
-        except Exception as e:   # 한 질문 실패가 나머지를 막지 않게
-            results.append({"question": q, "error": f"{type(e).__name__}: {e}"})
-            print("ERROR", q, e, flush=True)
-    out = BUILD / out_name
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("->", out)
+    return chunks, llm, model, N
 
 
 # ------------------------------------------------------------------ 입구 (2026-10-23 사용자 승인)
@@ -601,6 +607,21 @@ def resolve_v2(prep, N, log):
     return start, {short(m).removeprefix("mod:") for m in mod_ids}, asks
 
 
+# ------------------------------------------------------------------ 채점용 (eval_v2.py)
+NO_ANSWER = False
+PREP_CACHE_PATH = BUILD.parent / "eval" / "prep_cache.json"   # 질문 준비 결과 캐시: 다시 채점할 때 토큰 0
+
+
+def cached_prep(llm, q):
+    key = f"{qa_min.MODEL}|{q}"
+    cache = json.loads(PREP_CACHE_PATH.read_text(encoding="utf-8")) if PREP_CACHE_PATH.exists() else {}
+    if key not in cache:
+        cache[key], _ = prepare(llm, qa_min.MODEL, q)
+        PREP_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        PREP_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+    return cache[key]
+
+
 LLM_STATS = {"calls": 0, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
 SERIAL_TOOLS = "--serial-tools" in sys.argv   # 속도 비교용 (병렬 도구 호출 전 방식)
 
@@ -619,7 +640,7 @@ def ask(q, chunks, llm, model, N):
 def _ask(q, chunks, llm, model, N):
     if True:
         log = []
-        prep, _ = prepare(llm, qa_min.MODEL, q)
+        prep = cached_prep(llm, q)
         log.append(f"prep: {json.dumps(prep, ensure_ascii=False)}")
         name_start, nss, asks = resolve_v2(prep, N, log)
         if asks:
@@ -636,7 +657,10 @@ def _ask(q, chunks, llm, model, N):
         if prep["type"] == "list" and name_start:
             groups = list_path(name_start or vec_start, prep.get("filter") or [], model, log)
             r = {"question": q, "question_en": qe, "type": "list", "answer": format_list(groups),
-                 "list": groups, "start_nodes": [short(n) for n in (name_start or vec_start)], "log": log}
+                 "list": groups, "start_nodes": [short(n) for n in (name_start or vec_start)], "log": log,
+                 "stages": {"entry": [short(n) for n in start],
+                            "reached": [it["id"] for v in groups.values() for it in v],
+                            "evidence": [it["id"] for v in groups.values() for it in v]}}
             print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
             return r
         if EDGE_SCORE:
@@ -655,12 +679,17 @@ def _ask(q, chunks, llm, model, N):
         order = list(dict.fromkeys(first + list(collected)))[:MAX_CHUNKS]
         collected = {k: collected[k] for k in order if k in collected}
         log.append(f"walk: 노드 {len(reached)}개, 근거 {len(collected)}개")
+        stages = {"entry": [short(n) for n in start], "reached": [short(n) for n in reached],
+                  "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]})}
+        if NO_ANSWER:   # 단계별 채점용: 답변·코드 도구 LLM 을 부르지 않는다
+            return {"question": q, "question_en": qe, "stages": stages, "log": log}
         explore_code(llm, qe, collected, log)
         ans, usage = qa_min.answer(llm, qe, collected)
         r = {"question": q, "question_en": qe, "answer": ans.get("answer"),
              "evidence_ids": [short(i) for i in ans.get("evidence_ids", [])],
              "common_knowledge_used": ans.get("common_knowledge_used", []),
-             "start_nodes": [short(n) for n in start], "paths": paths[:200], "log": log}
+             "start_nodes": [short(n) for n in start], "paths": paths[:200], "log": log, "stages": stages}
+        r["stages"]["answer"] = r["evidence_ids"]
         print(json.dumps({k: r[k] for k in ("question", "answer", "evidence_ids")}, ensure_ascii=False, indent=1),
               flush=True)
         return r
