@@ -7,6 +7,10 @@
 흐름: 프롬프트 1(검색어) -> 검색어마다 묶음 검색 -> 프롬프트 2(후보 선별) -> 선택 문서 + 항목 자체 문서
       -> 청크 크기·중복으로 분할 -> documents 컬렉션 (ID = 항목ID:문서ID:순번)
 이미 수집한 (항목, 검색어) 는 다시 수집하지 않는다 (data/service/collect_cache.json).
+
+관리 명령: python -m service.collect --stats     조각 수·문서 수·청크 설정별 조각 수
+           python -m service.collect --reindex   수집한 문서를 지금 config 의 청크 크기·중복으로 다시 색인
+           python -m service.collect --reset     documents 컬렉션과 수집 캐시를 비움
 """
 import json
 import re
@@ -182,3 +186,62 @@ def collect(item, question, progress=lambda msg: None):
             "rejected": [c["doc_id"] for c in cands if c["doc_id"] not in chosen_ids and query_of.get(c["doc_id"]) == q]}
     _save_cache(cache)
     return rec
+
+
+# ------------------------------------------------------------------ 관리 명령 (검증 4.2: 청크 크기를 바꿔 다시 색인)
+def stats():
+    col = collection(CFG["chroma"]["doc_collection"])
+    if col is None:
+        return {"pieces": 0, "docs": 0, "by_size": {}}
+    metas = col.get(include=["metadatas"])["metadatas"]
+    by_size = {}
+    for m in metas:
+        k = f"{m.get('chunk_size')}/{m.get('chunk_overlap')}"
+        by_size[k] = by_size.get(k, 0) + 1
+    return {"pieces": len(metas), "docs": len({(m["item_id"], m["doc_id"]) for m in metas}), "by_size": by_size}
+
+
+def reindex():
+    """이미 수집한 문서를 지금 설정(chunk_size, chunk_overlap)으로 다시 나눠 색인한다. LLM 호출·수집 캐시 변화 없음"""
+    col = collection(CFG["chroma"]["doc_collection"])
+    if col is None or not col.count():
+        print("documents 컬렉션이 비어 있습니다. 화면에서 질문을 먼저 하세요.")
+        return
+    before = stats()
+    got = col.get(include=["metadatas"])
+    docs = {}
+    for cid, m in zip(got["ids"], got["metadatas"]):
+        docs.setdefault((m["item_id"], m["doc_id"]), {"ids": [], "query": m.get("query", "")})["ids"].append(cid)
+    by_id = {d["doc_id"]: d for d in bundle()[0]}
+    for (item_id, doc_id), v in docs.items():
+        if doc_id not in by_id:
+            continue
+        col.delete(ids=v["ids"])
+        index_docs(item_id, [by_id[doc_id]], {doc_id: v["query"]})
+    after = stats()
+    d = CFG["documents"]
+    print(f"문서 {after['docs']}개 다시 색인 (chunk_size {d['chunk_size']}, chunk_overlap {d['chunk_overlap']})")
+    print(f"조각 수 {before['pieces']} -> {after['pieces']}  (이전 설정별 {before['by_size']}, 지금 {after['by_size']})")
+
+
+def reset():
+    """documents 컬렉션과 수집 캐시를 비운다 (다음 질문부터 처음부터 다시 수집)"""
+    try:
+        chroma_name = CFG["chroma"]["doc_collection"]
+        from service.common import chroma
+        chroma().delete_collection(chroma_name)
+    except Exception:
+        pass
+    if CACHE_PATH.exists():
+        CACHE_PATH.unlink()
+    print("documents 컬렉션과 수집 캐시(data/service/collect_cache.json)를 비웠습니다.")
+
+
+if __name__ == "__main__":
+    import sys
+    if "--reindex" in sys.argv:
+        reindex()
+    elif "--reset" in sys.argv:
+        reset()
+    else:   # --stats
+        print(json.dumps(stats(), ensure_ascii=False))

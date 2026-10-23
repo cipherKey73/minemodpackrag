@@ -50,6 +50,10 @@ venv/
 /plans/
 *.md
 !/README.md
+# 제출 문서 (설계·대조표·테스트 결과·검색 개선 기록)
+!/docs/RAG_파이프라인_설계.md
+!/docs/테스트_결과.md
+!/docs/eval_changelog.md
 *.log
 
 # 시연용 작은 데이터셋 (라이선스상 재배포 가능한 모드만: demo/README.md 참고)
