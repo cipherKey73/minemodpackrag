@@ -73,3 +73,37 @@ relations:
   - {from: Quest,   path: "raw.rewards[].item.id", to: Item}
   - {from: Quest,   path: "raw.rewards[].table_id", to: RewardTable}
   - {from: Chapter, path: "quest_ids[]",          to: Quest}   # 추출기가 챕터 SNBT quests[].id 에서 모은 목록
+
+# jar JSON 관계 표 (jar_json_path_test.md 5절, 사용자 승인 2026-10-23). 출발 = 팩 층 PackDataFile (이 팩의 최종 파일, 꺼진 파일 제외)
+# source = 경로 data/<ns>/<folder>/... 의 "<ns>/<folder>". path = 파일 JSON 안의 필드 경로 (관계 이름).
+# to: 라벨 / "registry:<레지스트리>" (라벨 없는 레지스트리 항목) / "tag:<레지스트리>" ('#' 없이 쓴 태그 이름)
+# 경로만으로 대상이 정해지지 않는 hostilenetworks/data_models variants[] 는 넣지 않음 (5절 6번)
+jar_relations:
+  - {source: hostilenetworks/data_models, path: entity,                    to: EntityType}
+  - {source: hostilenetworks/data_models, path: input.item,                to: Item}
+  - {source: hostilenetworks/data_models, path: base_drop.id,              to: Item}
+  - {source: hostilenetworks/data_models, path: "fabricator_drops[].id",   to: Item, edge_props: [count]}
+  - {source: apotheosis/gems,     path: "bonuses[].attribute",             to: Attribute}
+  - {source: apotheosis/gems,     path: "bonuses[].attributes[]",          to: Attribute}
+  - {source: apotheosis/gems,     path: "bonuses[].modifiers[].attribute", to: Attribute}
+  - {source: apotheosis/gems,     path: "bonuses[].enchantment",           to: Enchantment}
+  - {source: apotheosis/gems,     path: "bonuses[].mob_effect",            to: MobEffect}
+  - {source: apotheosis/gems,     path: "bonuses[].gem_class.types[]",     to: "registry:apotheosis:loot_category"}
+  - {source: apotheosis/affixes,  path: attribute,                         to: Attribute}
+  - {source: apotheosis/affixes,  path: mob_effect,                        to: MobEffect}
+  - {source: apotheosis/affixes,  path: "categories[]",                    to: "registry:apotheosis:loot_category"}
+  - {source: malum/spirit_data,   path: "spirits[].spirit",                to: "registry:malum:spirit_types"}
+  - {source: malum/spirit_data,   path: primary_type,                      to: "registry:malum:spirit_types"}
+  - {source: malum/spirit_data,   path: registry_name,                     to: EntityType}
+  - {source: gateways/gateways,   path: "waves[].entities[].entity",       to: EntityType}
+  - {source: gateways/gateways,   path: "waves[].rewards[].entity",        to: EntityType}
+  - {source: gateways/gateways,   path: "waves[].modifiers[].attribute",   to: Attribute}
+  - {source: gateways/gateways,   path: "waves[].rewards[].stacks[].id",   to: Item}
+  - {source: gateways/gateways,   path: "rewards[].stacks[].id",           to: Item}
+  - {source: gateways/gateways,   path: "rewards[].loot_table",            to: LootTable}
+  - {source: productivebees/productivebees, path: flowerBlock,             to: Block}
+  - {source: productivebees/productivebees, path: flowerTag,               to: "tag:minecraft:block"}
+  - {source: productivebees/productivebees, path: flowerItem,              to: Item}
+  - {source: productivebees/productivebees, path: breedingItem,            to: Item}
+  - {source: productivebees/productivebees, path: flowerFluid,             to: Fluid}
+  - {source: productivebees/productivebees, path: "passiveEffects[].effect", to: MobEffect}

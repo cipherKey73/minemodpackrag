@@ -90,6 +90,10 @@ class Graph:
             value = format(value & 0xFFFFFFFFFFFFFFFF, "016X")  # SNBT long -> 보상 테이블 파일의 16진수 id 와 같은 값
         if not isinstance(value, str) or not value:
             return None
+        if label.startswith("registry:"):
+            return self.reg_id(label[len("registry:"):], value.removeprefix("#"))
+        if label.startswith("tag:"):
+            return self.pk(f"tag:{label[len('tag:'):]}#{value.removeprefix('#')}")
         if value.startswith("#"):
             regs = self.tag_registries.get(value[1:], [])
             if len(regs) == 1:
@@ -280,13 +284,14 @@ class Graph:
         """공유 층: jar 안 파일 원본 전부 (JarJson). 팩 층: 경로별 이 팩의 최종 파일 (PackDataFile, 이긴 출처·켜짐·이유)
         관계(필드 경로 표)는 jar_json_path_test.md 5절 표 승인 후"""
         mods = {nid.split("|mod:")[1] for nid, (ls, _) in self.nodes.items() if "Mod" in ls}
-        shared, final = jar_json_plan(self.pack["extracted_dir"], mods)
+        shared, final = jar_json_plan(self.pack["extracted_dir"], mods, self.pack.get("override_files", []))
         for r in shared:
             key = r.get("mod_key") or f"jar:{r['jar']}"
             self.node(f"jar_json:{key}/{r['path']}", {"JarJson"}, dict(r, mod_key=key), pack_layer=False)
         for f in final:
-            folder = f["path"].split("/")[2]
-            self.node(self.pk(f"data_file:{f['path']}"), {"PackDataFile"}, dict(f, folder=folder))
+            parts = f["path"].split("/")
+            self.node(self.pk(f"data_file:{f['path']}"), {"PackDataFile"},
+                      dict(f, folder=parts[2], source=f"{parts[1]}/{parts[2]}"))
             self.notes[f"pack_data_file_active_{f['active']}"] += 1
 
     # ------------------------------------------------------------ 관계 표 (규칙 1, 규칙 2)
@@ -313,16 +318,35 @@ class Graph:
                         if isinstance(parent, dict) and parent.get(k) is not None:
                             ep[k] = parent[k]
                     self.rel(row["path"], nid, t, ep)
+        # jar JSON 관계 표: 팩 층 최종 파일 (꺼진 파일 제외), 파일 JSON 안의 경로
+        jar_rows = defaultdict(list)
+        for row in SCHEMA.get("jar_relations", []):
+            jar_rows[row["source"]].append(row)
+        for nid in by_label.get("PackDataFile", []):
+            props = self.nodes[nid][1]
+            rows = jar_rows.get(props.get("source"))
+            if not rows or props.get("active") is False:
+                continue
+            js = _unjson(props.get("json"))
+            for row in rows:
+                for value, parent, ctx in walk(js, row["path"].split("."), None, {}):
+                    t = self.target_id(row["to"], value)
+                    if t is None:
+                        self.missing[("PackDataFile", row["path"], row["to"], "값이 ID 아님/해석 불가")] += 1
+                        continue
+                    ep = {k: parent[k] for k in row.get("edge_props", []) if isinstance(parent, dict) and parent.get(k) is not None}
+                    self.rel(row["path"], nid, t, ep)
         # 규칙 1: 레지스트리 항목 fields 안의 {registry, id}
         excl_last = set(SCHEMA["rule1_exclude_last"])
         excl_pre = tuple(SCHEMA["rule1_exclude_prefix"])
+        excl_first = set(self.pack.get("rule1_exclude_first", []))   # 팩 설정 (pack.yaml)
         for nid in by_label.get("RegistryEntry", []):
             fields = _unjson(self.nodes[nid][1].get("fields"))
             if not isinstance(fields, dict):
                 continue
             for path, ref in typed_refs(fields, "fields"):
                 segs = [s.removesuffix("[]") for s in path.split(".")]
-                if segs[-1] in excl_last or any(s.startswith(excl_pre) for s in segs):
+                if segs[-1] in excl_last or (len(segs) > 1 and segs[1] in excl_first) or any(s.startswith(excl_pre) for s in segs):
                     continue
                 t = self.reg_id(ref["registry"], ref["id"])
                 if t == nid:
@@ -393,8 +417,6 @@ def typed_refs(obj, path):
 
 # ------------------------------------------------------------ jar JSON 켜짐 판정 (결정 2026-10-22 21:43)
 # 스크립트는 mod_loaded, and/or/not 만 판정한다. 그 밖의 조건은 "모름". 덮어쓰기 순서: jar -> datapacks -> kubejs/data
-OVERRIDE_FILES = ["pack_overrides_datapacks_ftb.jsonl", "pack_overrides_datapacks_ftb_unification.jsonl",
-                  "pack_overrides_datapacks_loot.jsonl", "pack_overrides_kubejs_data.jsonl"]
 
 
 def judge(cond, mods):
@@ -433,7 +455,7 @@ def active_of(js, mods):
     return True, "조건 없음"
 
 
-def jar_json_plan(extracted_dir, mods):
+def jar_json_plan(extracted_dir, mods, override_files):
     """공유 층(jar 원본 전부)과 팩 층(경로별 최종 파일) 행을 만든다"""
     j = Path(extracted_dir) / "jars"
     shared = jsonl(j / "jar_data.jsonl")
@@ -441,7 +463,7 @@ def jar_json_plan(extracted_dir, mods):
     layers = defaultdict(list)                   # path -> [(출처, json)] 적용 순서대로
     for r in shared:
         layers[r["path"]].append((r.get("mod_key") or f"jar:{r['jar']}", r["json"]))
-    for name in OVERRIDE_FILES:
+    for name in override_files:  # pack.yaml override_files (팩마다 다름)
         for r in jsonl(j / name):
             parts = r["path"].split("/")
             if len(parts) > 3 and parts[2] in folders:   # 덤프가 이미 가진 표준 폴더(recipe, tags 등)는 제외
