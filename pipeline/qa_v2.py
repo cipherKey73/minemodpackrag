@@ -748,6 +748,113 @@ def apply_filters(items, filters, model, log):
     return out
 
 
+# ------------------------------------------------------------------ 목록형: LLM 이 필터 도구를 쓴다 (2026-10-23 사용자 결정)
+# 질문 준비가 필터를 미리 만들지 않고, 답변 LLM 이 후보 묶음의 실제 필드 이름을 보고 filter 도구를 부른다. 비교는 코드가 한다.
+LIST_TOOL = CFG.get("list", {}).get("filter_tool", False)
+
+
+def recipe_results(groups, log):
+    """입구가 재료(input)인 레시피들의 결과물 아이템 묶음을 더한다 (예: 감자로 만드는 음식)"""
+    recipes = [PFX + it["id"] for it in groups.get("input (recipe slot)", {}).values()]
+    if not recipes:
+        return groups
+    rows = run("UNWIND $ids AS id MATCH (r:Recipe {node_id: id})-[:output]->(:JeiSlotList)-[:ingredients]->(t:Node) "
+               "RETURN DISTINCT t.node_id AS t, t.name_en AS name, r.node_id AS r", ids=recipes)
+    g = groups.setdefault("results of those recipes", {})
+    for r in rows:
+        g.setdefault(r["t"], {"id": short(r["t"]), "name": r["name"], "labels": [], "from": short(r["r"])})
+    log.append(f"list: 그 레시피들의 결과물 {len(g)}개")
+    return groups
+
+
+def _group_fields(items):
+    """묶음 항목들의 펼친 필드 -> {id: [(키, 값)]}"""
+    from pipeline.graph_v2 import _unjson
+    ids = [PFX + v["id"] if not v["id"].startswith(("class:", "method:", "guide:", "jar_json:")) else v["id"]
+           for v in items.values()]
+    props = {r["id"]: r["p"] for r in run("MATCH (n:Node) WHERE n.node_id IN $ids RETURN n.node_id AS id, "
+                                          "properties(n) AS p", ids=ids)}
+    return {short(nid): [(k, v) for key, val in p.items() if key not in ("pack_id", "pack_version", "node_id")
+                         for k, v in _flatten(_unjson(val), key)] for nid, p in props.items()}
+
+
+FILTER_TOOL = {"type": "function", "function": {
+    "name": "filter_items",
+    "description": "Keep the items of one candidate group whose field matches a condition. The comparison is done "
+                   "by code on the dump values. Use exact field names from the field list. Returns matching items "
+                   "with the field value.",
+    "parameters": {"type": "object", "properties": {
+        "group": {"type": "string"}, "field": {"type": "string", "description": "exact field path"},
+        "op": {"type": "string", "enum": ["==", "!=", ">", ">=", "<", "<=", "contains"]},
+        "value": {"description": "number or string"},
+        "on_previous": {"type": "boolean", "description": "filter the previous result of this group instead"}},
+        "required": ["group", "field", "op", "value"]}}}
+LIST_GROUP_TOOL = {"type": "function", "function": {
+    "name": "list_group", "description": "Return all items (id, name) of one candidate group.",
+    "parameters": {"type": "object", "properties": {"group": {"type": "string"}}, "required": ["group"]}}}
+
+
+def list_with_tools(llm, question, groups, log):
+    fields = {g: _group_fields(items) for g, items in groups.items()}
+    desc = []
+    for g, items in groups.items():
+        cnt = {}
+        for kv in fields[g].values():
+            for k, v in kv:
+                if isinstance(v, (int, float, str)) and k not in cnt:
+                    cnt[k] = v
+        freq = {}
+        for kv in fields[g].values():
+            for k in {k for k, _ in kv}:
+                freq[k] = freq.get(k, 0) + 1
+        top = sorted(freq, key=lambda k: -freq[k])[:60]
+        sample = [it["name"] or it["id"] for it in list(items.values())[:15]]
+        desc.append(f"## group \"{g}\" ({len(items)} items) e.g. {sample}\nfields (count, example): "
+                    + "; ".join(f"{k} ({freq[k]}, {str(cnt.get(k))[:30]})" for k in top))
+    msgs = [{"role": "system", "content":
+             "Answer a list question about a Minecraft modpack from candidate groups built from the game dump. "
+             "If the question has a condition, call filter_items with an exact field name from the field list "
+             "(each call filters the whole group; set on_previous=true to filter the result of your previous "
+             "filter on that group instead). To see a whole group, call list_group. Do not invent items or values: list only items returned by the tools. "
+             "Then answer in the question's language with the item names and the values you filtered on."},
+            {"role": "user", "content": f"Question: {question}\n\nCandidate groups:\n" + "\n".join(desc)}]
+    current = {g: dict(items) for g, items in groups.items()}
+    for _ in range(qa_min.MAX_TOOL_CALLS + 1):
+        resp = llm.chat.completions.create(model=qa_min.MODEL, messages=msgs, tools=[FILTER_TOOL, LIST_GROUP_TOOL],
+                                           reasoning_effort="none")
+        m = resp.choices[0].message
+        if not m.tool_calls:
+            return m.content or "", current
+        msgs.append(m.model_dump(exclude_none=True))
+        for tc in m.tool_calls:
+            a = json.loads(tc.function.arguments)
+            g = a.get("group")
+            if g not in current:
+                out = {"error": f"no group {g}", "groups": list(current)}
+            elif tc.function.name == "list_group":
+                out = {"items": [[it["id"], it["name"]] for it in current[g].values()][:500]}
+            else:
+                keep, vals = {}, {}
+                base = current[g] if a.get("on_previous") else groups[g]
+                for nid, it in base.items():
+                    for k, v in fields[g].get(it["id"], []):
+                        try:
+                            if k == a["field"] and (OPS[a["op"]](v, a["value"]) if a["op"] != "contains"
+                                                    else str(a["value"]).lower() in str(v).lower()):
+                                keep[nid], vals[it["id"]] = it, v
+                                break
+                        except TypeError:
+                            continue
+                current[g] = keep
+                out = {"count": len(keep), "items": [[it["id"], it["name"], vals[it["id"]]] for it in keep.values()][:300]}
+            log.append(f"list tool: {tc.function.name}({a}) -> {out.get('count', len(out.get('items', [])))}")
+            msgs.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(out, ensure_ascii=False)[:20000]})
+    log.append("list tool: 최대 횟수 도달 -> 도구 없이 답만 받음")
+    msgs.append({"role": "user", "content": "Now answer using only the tool results above."})
+    resp = llm.chat.completions.create(model=qa_min.MODEL, messages=msgs)
+    return resp.choices[0].message.content or "", current
+
+
 def format_list(groups):
     lines = []
     for k, items in groups.items():
@@ -1118,6 +1225,16 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
         start = list(dict.fromkeys(name_start + vec_start))
         if prep["type"] == "list" and not name_start:
             log.append("list: 이름 입구가 없어 조회형으로 처리 (성질로 고르는 목록은 벡터+LLM)")
+        if prep["type"] == "list" and name_start and LIST_TOOL and not NO_ANSWER:
+            groups = recipe_results({k: {it["id"]: it for it in v} for k, v in list_path(name_start, [], model, log).items()}, log)
+            ans, kept = list_with_tools(llm, qe, groups, log)
+            r = {"question": q, "question_en": qe, "type": "list", "answer": ans, "log": log,
+                 "start_nodes": [short(n) for n in name_start],
+                 "stages": {"entry": [short(n) for n in start],
+                            "reached": [it["id"] for v in groups.values() for it in v.values()],
+                            "evidence": [it["id"] for v in kept.values() for it in v.values()]}}
+            print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
+            return r
         if prep["type"] == "list" and name_start:
             groups = list_path(name_start or vec_start, prep.get("filter") or [], model, log)
             r = {"question": q, "question_en": qe, "type": "list", "answer": format_list(groups),
