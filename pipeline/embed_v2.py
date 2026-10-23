@@ -19,7 +19,8 @@ from pipeline.step4_embed import MAX_SEQ, load_model, tag
 MODEL = "Qwen/Qwen3-Embedding-0.6B"
 SAVE_EVERY = 50    # 묶음 수
 TOKENS_PER_GB = 512    # 묶음 토큰 수 / 빈 GPU 메모리. 넘치면 encode_or_shorten 이 묶음을 반으로 나눈다
-FALLBACK_SEQ = [4096, 2048]   # GPU 메모리가 모자라면 이 길이로 잘라 다시 (자르기만, 설계 허용)
+FALLBACK_SEQ = [4096, 2048]
+SEQ_CAP = MAX_SEQ        # main 에서 빈 GPU 메모리로 정한다   # GPU 메모리가 모자라면 이 길이로 잘라 다시 (자르기만, 설계 허용)
 
 
 def load_cache(d):
@@ -53,11 +54,12 @@ def encode_or_shorten(model, texts, hashes, cache):
             h = len(texts) // 2
             return np.concatenate([encode_or_shorten(model, texts[:h], hashes[:h], cache),
                                    encode_or_shorten(model, texts[h:], hashes[h:], cache)])
-    for seq in [MAX_SEQ] + FALLBACK_SEQ:
+    ladder = [x for x in [MAX_SEQ] + FALLBACK_SEQ if x <= SEQ_CAP]
+    for seq in ladder:
         model.max_seq_length = seq
         try:
             v = model.encode(texts, batch_size=len(texts), normalize_embeddings=True, convert_to_numpy=True)
-            if seq != MAX_SEQ:
+            if seq != ladder[0]:
                 with open(cache / "shortened.jsonl", "a", encoding="utf-8") as f:
                     for h in hashes:
                         f.write(json.dumps({"hash": h, "max_seq": seq}) + "\n")
@@ -67,7 +69,7 @@ def encode_or_shorten(model, texts, hashes, cache):
                 raise
             torch.cuda.empty_cache()
         finally:
-            model.max_seq_length = MAX_SEQ
+            model.max_seq_length = SEQ_CAP
     raise RuntimeError("GPU 메모리 부족: 가장 짧은 상한에서도 실패")
 
 
@@ -93,12 +95,23 @@ def main():
     # 묶음 크기를 지금 비어 있는 GPU 메모리에 맞춘다 (모델을 올린 뒤 남은 양 기준, 1 GB 당 TOKENS_PER_GB 토큰)
     free = torch.cuda.mem_get_info()[0] / 2 ** 30
     budget = max(512, min(args.token_budget, int(free * TOKENS_PER_GB)))
-    print(f"GPU 빈 메모리 {free:.1f} GB -> 묶음 토큰 상한 {budget}", flush=True)
+    # 한 청크의 길이 상한도 같은 기준으로 (긴 청크 하나에서 CUDA 오류가 나면 프로세스 안에서 되살릴 수 없어서 미리 막는다)
+    global SEQ_CAP
+    SEQ_CAP = max([x for x in [MAX_SEQ] + FALLBACK_SEQ if x <= budget] or [min(FALLBACK_SEQ)])
+    model.max_seq_length = SEQ_CAP
+    print(f"GPU 빈 메모리 {free:.1f} GB -> 묶음 토큰 상한 {budget}, 청크 길이 상한 {SEQ_CAP}", flush=True)
     tok = model.tokenizer
     dim = model.get_sentence_embedding_dimension()
     if vecs is None:
         vecs = np.zeros((0, dim), dtype=np.float32)
-    lens = [min(MAX_SEQ, len(tok(t, add_special_tokens=True, truncation=False)["input_ids"])) for _, t in todo]
+    full = [len(tok(t, add_special_tokens=True, truncation=False)["input_ids"]) for _, t in todo]
+    lens = [min(SEQ_CAP, n) for n in full]
+    cut = [(todo[i][0], n) for i, n in enumerate(full) if n > SEQ_CAP]
+    if cut:   # 상한에서 잘리는 청크 기록 (자르기만, 설계 허용)
+        with open(cache / "shortened.jsonl", "a", encoding="utf-8") as f:
+            for h, n in cut:
+                f.write(json.dumps({"hash": h, "tokens": n, "max_seq": SEQ_CAP}) + "\n")
+        print(f"길이 상한에서 잘리는 청크 {len(cut)}개 -> shortened.jsonl", flush=True)
     order = sorted(range(len(todo)), key=lambda i: lens[i])
     batches, cur = [], []
     for i in order:
