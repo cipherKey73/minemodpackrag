@@ -356,6 +356,12 @@ def main():
     from pipeline.name_resolve import Names
     from pipeline.step4_embed import load_model
     args = [a for a in sys.argv[2:] if a != "--serial-tools"]
+    # --model 이름: 답변·준비 LLM 을 바꿔 비교 (기본은 .env 의 GMS_MODEL)
+    if "--model" in args:
+        k = args.index("--model")
+        qa_min.MODEL = args[k + 1]
+        del args[k:k + 2]
+    out_name = f"qa_v2_results_{qa_min.MODEL}{'_serial' if SERIAL_TOOLS else ''}.json"
     if args and args[0] == "--file":
         qs = [l.strip() for l in open(args[1], encoding="utf-8") if l.strip() and not l.startswith(("[", "검증"))]
     else:
@@ -366,11 +372,16 @@ def main():
 
     def counted(*a, **k):
         t = time.time()
+        resp = None
         try:
-            return raw_create(*a, **k)
+            resp = raw_create(*a, **k)
+            return resp
         finally:
             LLM_STATS["calls"] += 1
             LLM_STATS["seconds"] += time.time() - t
+            if resp is not None and resp.usage:
+                LLM_STATS["prompt_tokens"] += resp.usage.prompt_tokens
+                LLM_STATS["completion_tokens"] += resp.usage.completion_tokens
     llm.chat.completions.create = counted
     model = load_model(EMBED_MODEL)
     N = Names(model=model)
@@ -389,21 +400,22 @@ def main():
         except Exception as e:   # 한 질문 실패가 나머지를 막지 않게
             results.append({"question": q, "error": f"{type(e).__name__}: {e}"})
             print("ERROR", q, e, flush=True)
-    out = BUILD / "qa_v2_results.json"
+    out = BUILD / out_name
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print("->", out)
 
 
-LLM_STATS = {"calls": 0, "seconds": 0.0}
+LLM_STATS = {"calls": 0, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
 SERIAL_TOOLS = "--serial-tools" in sys.argv   # 속도 비교용 (병렬 도구 호출 전 방식)
 
 
 def ask(q, chunks, llm, model, N):
-    LLM_STATS.update(calls=0, seconds=0.0)
+    LLM_STATS.update(calls=0, seconds=0.0, prompt_tokens=0, completion_tokens=0)
     t0 = time.time()
     r = _ask(q, chunks, llm, model, N)
     r["timing"] = {"total_s": round(time.time() - t0, 1), "llm_calls": LLM_STATS["calls"],
-                   "llm_s": round(LLM_STATS["seconds"], 1)}
+                   "llm_s": round(LLM_STATS["seconds"], 1), "prompt_tokens": LLM_STATS["prompt_tokens"],
+                   "completion_tokens": LLM_STATS["completion_tokens"], "model": qa_min.MODEL}
     print("timing", r["timing"], flush=True)
     return r
 
