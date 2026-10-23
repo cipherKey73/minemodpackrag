@@ -45,6 +45,8 @@ for _i, _a in enumerate(sys.argv):
 K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"], CFG["entry"]["vec_walk"]
 K_MOD, THETA_MOD = CFG["entry"].get("k_mod", 0), CFG["entry"].get("theta_mod", 0.0)
 K_BM25 = CFG["entry"].get("k_bm25", 0)
+# 질문 벡터·BM25 가 찾을 청크 종류 (all = 입구 종류 전부). 2026-10-23 사용자 시험: 질문 벡터는 자연어(가이드·퀘스트)만
+VEC_KINDS, BM25_KINDS = CFG["entry"].get("vec_kinds", "all"), CFG["entry"].get("bm25_kinds", "all")
 # 데이터 다리 (2026-10-23 사용자 승인, 시험): 입구 상위 아이템의 데이터 특징(태그·속성·설정)을 같이 가진 다른 아이템을 입구에 더함
 FB = CFG.get("feedback", {})
 FB_PIVOTS, FB_RELS = FB.get("pivots", 0), FB.get("relations", [])
@@ -153,6 +155,10 @@ class Chunks:
             print(f"BM25 색인 {time.time() - t:.1f}초", flush=True)
         qv = self._cv.transform([q])
         sc = np.asarray((self._bm @ qv.T).todense()).ravel()
+        if BM25_KINDS != "all":
+            if not hasattr(self, "kinds"):
+                self.kinds = np.array([self.by_id[c]["kind"] for c in self.vec_ids])
+            sc = np.where(np.isin(self.kinds, BM25_KINDS), sc, 0)
         order = np.argsort(-sc)[:k]
         hits = [(self.vec_ids[i], round(float(sc[i]), 2)) for i in order if sc[i] > 0]
         return hits, list(dict.fromkeys(n for cid, _ in hits for n in self.by_id[cid]["node_ids"]))
@@ -161,6 +167,10 @@ class Chunks:
         k, theta = k or K_FIND, THETA_FIND if theta is None else theta
         qv = model.encode([q], normalize_embeddings=True, prompt_name="query")[0]
         s = self.V @ qv
+        if VEC_KINDS != "all":
+            if not hasattr(self, "kinds"):
+                self.kinds = np.array([self.by_id[c]["kind"] for c in self.vec_ids])
+            s = np.where(np.isin(self.kinds, VEC_KINDS), s, -1)
         if namespaces:
             if not hasattr(self, "ns"):
                 self.ns = np.array([ns_of(cid) for cid in self.vec_ids])

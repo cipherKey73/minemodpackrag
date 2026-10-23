@@ -6,6 +6,8 @@ entry:
   k_mod: 5            # 모드를 말한 질문이면 그 모드(+애드온) 안 벡터 상위 k_mod 개를 입구에 더함 (0 = 끔)
   theta_mod: 0.0      # 위 후보의 최저 유사도
   k_bm25: 0           # 단어 일치(BM25) 상위 k_bm25 개를 입구에 더함 (0 = 끔, 시험). 질문 영어 + 뽑은 이름으로 찾음
+  vec_kinds: all      # 질문 벡터가 찾을 청크 종류 (all 또는 목록, 예: [GuideEntry, Quest, Chapter])
+  bm25_kinds: all     # BM25 가 찾을 청크 종류
 walk:
   max_hops: 2         # 관계 의미 끔일 때 걸음 수
   h_edge: 3           # 관계 의미 켬일 때 걸음 수
