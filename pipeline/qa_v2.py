@@ -115,6 +115,7 @@ def code_chunks(ids):
 # ------------------------------------------------------------------ 따라가기
 def walk(start, namespaces):
     seen, frontier, paths = set(start), list(start), []
+    order = list(dict.fromkeys(start))   # 도착 순서 (가까운 걸음이 앞) -> 근거 상한에서 먼 것부터 잘리게
     for hop in range(1, MAX_HOPS + 1):
         if not frontier or len(seen) >= MAX_NODES:
             break
@@ -138,12 +139,13 @@ def walk(start, namespaces):
             if len(seen) >= MAX_NODES:
                 break
             seen.add(tgt)
+            order.append(tgt)
             paths.append(f"[{hop}] {short(r['a'])} {how} {short(tgt)}")
             # 모드를 고른 질문이면 그 모드 밖 노드는 도착만 하고 넘어가지 않는다 (클래스·메서드는 이어 간다)
             if not namespaces or ns_of(tgt) in namespaces or short(tgt).startswith(("class:", "method:")):
                 nxt.append(tgt)
         frontier = nxt
-    return sorted(seen), paths
+    return order, paths
 
 
 # ------------------------------------------------------------------ 관계 의미로 따라가기 (설계 ③, 2026-10-23 시험 적용)
