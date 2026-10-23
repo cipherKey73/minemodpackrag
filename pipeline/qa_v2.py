@@ -109,6 +109,8 @@ def ns_of(nid):
     kind, _, rest = local.partition(":")
     if kind == "data_file":            # data_file:data/<ns>/<folder>/...
         return rest.split("/")[1]
+    if kind == "registry_entry":       # registry_entry:<레지스트리>#<ns>:<path> -> 항목의 ns (레지스트리 ns 가 아님)
+        rest = rest.split("#", 1)[-1]
     return re.split(r"[:/#@]", rest, maxsplit=1)[0]
 
 
@@ -1027,8 +1029,10 @@ def resolve_v2(prep, N, log, ui_mod=None):
                    f"-> {[short(x) for x in r['nodes']][:8]}")
         if r["status"] == "ok":
             start += [x for x in r["nodes"] if x not in start]
-            outside = sorted({ns_of(x) for x in r["nodes"]} - family) if (named or unknown_mods) and not ui_mod else []
-            if outside and not any(ns_of(x) in family for x in r["nodes"]):
+            # 모드 정정은 모드에 속한 노드(아이템·블록·등록 항목)일 때만 (퀘스트·가이드 제목은 모드가 아님)
+            owned = [x for x in r["nodes"] if short(x).startswith(("item:", "block:", "registry_entry:"))]
+            outside = sorted({ns_of(x) for x in owned} - family) if (named or unknown_mods) and not ui_mod and owned else []
+            if outside and not any(ns_of(x) in family for x in owned):
                 said = ", ".join(prep["mods"])
                 real = ", ".join(N.mod_display.get(o, o) for o in outside)
                 notes.append(f"The user said the mod is '{said}', but '{n}' belongs to the mod '{real}'. "
