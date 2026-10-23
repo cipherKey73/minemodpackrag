@@ -45,6 +45,9 @@ for _i, _a in enumerate(sys.argv):
 K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"], CFG["entry"]["vec_walk"]
 K_MOD, THETA_MOD = CFG["entry"].get("k_mod", 0), CFG["entry"].get("theta_mod", 0.0)
 K_BM25 = CFG["entry"].get("k_bm25", 0)
+# 데이터 다리 (2026-10-23 사용자 승인, 시험): 입구 상위 아이템의 데이터 특징(태그·속성·설정)을 같이 가진 다른 아이템을 입구에 더함
+FB = CFG.get("feedback", {})
+FB_PIVOTS, FB_RELS = FB.get("pivots", 0), FB.get("relations", [])
 MAX_HOPS, H_EDGE = CFG["walk"]["max_hops"], CFG["walk"]["h_edge"]
 MAX_NODES = CFG["walk"]["max_nodes"]       # 안전 상한 (허브 규칙이 먼저 거른다)
 MAX_CHUNKS = CFG["walk"]["max_chunks"]     # 답변 LLM 에 넣을 근거 청크 상한
@@ -166,6 +169,31 @@ class Chunks:
         hits = [(self.vec_ids[i], round(float(s[i]), 3)) for i in order if s[i] > -1]
         nodes = list(dict.fromkeys(n for cid, sc in hits if sc >= theta for n in self.by_id[cid]["node_ids"]))
         return hits, nodes
+
+
+def qv_of(model, q):
+    return model.encode([q], normalize_embeddings=True, prompt_name="query")[0]
+
+
+def feedback(hits, chunks, qv, log):
+    pivots = [n for cid, _ in hits for n in chunks.by_id[cid]["node_ids"]
+              if short(n).startswith("item:")][:FB_PIVOTS]
+    if not pivots:
+        return []
+    rows = run("UNWIND $ids AS id MATCH (p:Node {node_id: id})-[r]-(f:Node) WHERE type(r) IN $rels "
+               "MATCH (f)-[r2]-(o:Node) WHERE type(r2) = type(r) AND o <> p AND o:Item "
+               "AND (startNode(r) = p) = (startNode(r2) = o) "
+               "RETURN p.node_id AS p, type(r) AS rel, f.node_id AS f, count(DISTINCT o) AS n, "
+               "collect(DISTINCT o.node_id)[..$fetch] AS os", ids=pivots, rels=FB_RELS, fetch=HUB_FETCH)
+    out, notes = [], []
+    for r in rows:
+        os_ = r["os"]
+        if r["n"] > HUB_CAP:
+            os_ = sorted(os_, key=lambda t: -(float(chunks.node_vec(t) @ qv) if chunks.node_vec(t) is not None else -1))[:HUB_KEEP]
+        out += [o for o in os_ if o not in out]
+        notes.append(f"{short(r['p'])} -{r['rel']}- {short(r['f'])} {r['n']}개 -> {len(os_)}개")
+    log.append(f"feedback: 다리 {[short(p) for p in pivots]}; " + "; ".join(notes[:20]))
+    return out
 
 
 def code_chunks(ids):
@@ -846,6 +874,8 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             bh, bn = chunks.bm25(" ".join([qe] + prep["names"]), K_BM25)
             log.append(f"entry(bm25): {[(short(c), s) for c, s in bh]}")
             vec_start += [n for n in bn if n not in vec_start]
+        if FB_PIVOTS:   # 데이터 다리: 벡터 입구 상위 아이템 -> 그 태그·속성·설정 -> 같은 것을 가진 다른 아이템 (허브 규칙)
+            vec_start += [n for n in feedback(hits, chunks, qv_of(model, qe), log) if n not in vec_start]
         if nss and K_MOD and not scoped:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
             mh, mn = chunks.search(model, qe, nss, k=K_MOD, theta=THETA_MOD)
             log.append(f"entry(mod vector): {[(short(c), s) for c, s in mh]}")
