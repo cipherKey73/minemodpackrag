@@ -1,0 +1,75 @@
+# 덤프 v2 그래프 구조 (graph_design/graph_schema_v2.yaml 초안을 적재 코드가 읽는 모양으로 옮긴 것).
+# 관계 이름 = 원본 필드 경로 그대로, 방향 = 필드를 가진 레코드 -> 가리키는 대상 (확정 2026-10-22 20:34).
+# 새 관계는 아래 표에 줄을 더하면 코드 수정 없이 들어온다. 표의 줄은 사용자 승인 대상.
+#
+# 경로 문법: a.b       필드 따라가기 (배열을 만나면 원소마다 따라감)
+#           a[]       배열 원소마다
+#           <이름>    객체의 키마다 (키는 관계 속성 <이름> 으로 남음)
+# 값: 문자열 ID, {registry, id} 객체, {id} 객체. "#ns:path" 는 태그 (태그가 한 레지스트리에만 있을 때만 연결)
+
+# 주요 레지스트리에 붙이는 두 번째 라벨 (모든 레지스트리 항목은 RegistryEntry)
+extra_label:
+  "minecraft:fluid": Fluid
+  "mekanism:chemical": Chemical
+  "minecraft:loot_table": LootTable
+  "minecraft:entity_type": EntityType
+  "minecraft:attribute": Attribute
+  "minecraft:enchantment": Enchantment
+  "minecraft:mob_effect": MobEffect
+  "minecraft:potion": Potion
+  "minecraft:recipe_type": RecipeType
+  "minecraft:recipe_serializer": RecipeSerializer
+  "minecraft:dimension": Dimension
+  "minecraft:dimension_type": DimensionType
+  "minecraft:worldgen/biome": Biome
+  "minecraft:worldgen/structure": Structure
+  "minecraft:worldgen/structure_set": StructureSet
+  "neoforge:biome_modifier": BiomeModifier
+  "neoforge:structure_modifier": StructureModifier
+
+# 규칙 1: 레지스트리 항목 fields 안의 {registry, id} 객체는 전부 관계 (이름 = 필드 경로). 아래 경로는 제외
+rule1_exclude_last: [owner, builtInRegistryHolder]
+rule1_exclude_prefix: ["kjs$"]
+
+# 규칙 2: 문자열 ID 관계 표
+relations:
+  # 등록 객체
+  - {from: Item,            path: places_block,       to: Block}
+  - {from: Block,           path: block_entity_type,  to: BlockEntityType}
+  - {from: Block,           path: loot_table,         to: LootTable}
+  - {from: BlockEntityType, path: "valid_blocks[]",   to: Block}
+  - {from: BlockEntityType, path: instance_class,     to: Class}
+  - {from: Item,            path: class,              to: Class}   # 확인 필요
+  - {from: Block,           path: class,              to: Class}
+  - {from: Class,           path: superclass,         to: Class}
+  - {from: Class,           path: "interfaces[]",     to: Class}
+  - {from: Mod,             path: "dependencies[].mod", to: Mod, edge_props: [type, version_range, side]}
+  - {from: Item,            path: "components.minecraft:attribute_modifiers.modifiers[].type", to: Attribute}
+  - {from: Item,            path: "components.minecraft:food.effects[].effect.id",             to: MobEffect}
+  - {from: Item,            path: "components.minecraft:tool.rules[].blocks",                  to: Tag}
+  # 레시피
+  - {from: Recipe, path: type,       to: RecipeType}
+  - {from: Recipe, path: serializer, to: RecipeSerializer}
+  # JEI
+  - {from: JeiCategory, path: "catalysts[].uid", to: Item}
+  # 세계·엔티티
+  - {from: LootTable,     path: "codec_json.pools[].entries[].name",            to: Item}
+  - {from: Biome,         path: "codec_json.spawners.<category>[].type",        to: EntityType, edge_props: [weight, minCount, maxCount]}
+  - {from: Structure,     path: codec_json.biomes,                              to: Tag}
+  - {from: Structure,     path: "codec_json.spawn_overrides.monster.spawns[].type", to: EntityType}
+  - {from: StructureSet,  path: "codec_json.structures[].structure",            to: Structure}
+  - {from: Dimension,     path: codec_json.type,                                to: DimensionType}
+  - {from: Dimension,     path: codec_json.generator.settings.biome,            to: Biome}
+  - {from: Dimension,     path: codec_json.generator.biome_source.biome,        to: Biome}
+  - {from: BiomeModifier, path: codec_json.biomes,                              to: Tag}
+  - {from: BiomeModifier, path: codec_json.spawners.type,                       to: EntityType}
+  - {from: Enchantment,   path: codec_json.supported_items,                     to: Tag}
+  - {from: Enchantment,   path: codec_json.primary_items,                       to: Tag}
+  - {from: Enchantment,   path: codec_json.exclusive_set,                       to: Tag}
+  - {from: Enchantment,   path: "codec_json.effects.minecraft:attributes[].attribute", to: Attribute}
+  # 퀘스트 (SNBT 원본 필드 경로. 확인 필요: 퀘스트 관계 표 전체)
+  - {from: Quest,   path: "raw.dependencies[]",   to: Quest}
+  - {from: Quest,   path: "raw.tasks[].item.id",  to: Item}
+  - {from: Quest,   path: "raw.rewards[].item.id", to: Item}
+  - {from: Quest,   path: "raw.rewards[].table_id", to: RewardTable}
+  - {from: Chapter, path: "quest_ids[]",          to: Quest}   # 추출기가 챕터 SNBT quests[].id 에서 모은 목록

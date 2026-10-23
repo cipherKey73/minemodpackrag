@@ -17,6 +17,10 @@
 !/docs/
 /docs/*
 !/docs/mod_sources.csv
+# Scripts that list and fetch mod sources (the sources themselves stay out).
+!/extract/
+/extract/*
+!/extract/*.py
 
 # Secrets: retain only the empty configuration template.
 .env
