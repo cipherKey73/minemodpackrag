@@ -9,6 +9,7 @@ entry:
   vec_kinds: all      # 질문 벡터가 찾을 청크 종류 (all 또는 목록, 예: [GuideEntry, Quest, Chapter])
   bm25_kinds: all     # BM25 가 찾을 청크 종류
   mod_char: 0.9       # 모드 이름 글자 비교: 소문자·글자/숫자만 남겨 글자 유사도 (0 = 끔). 2026-10-23 사용자 결정
+  mod_scope: true     # 질문 속 모드가 확실하면 벡터 입구를 그 모드(+애드온)+바닐라+퀘스트·팩 가이드로 좁힘 (2026-10-23 사용자 제안, 채점으로 채택)
 walk:
   max_hops: 2         # 관계 의미 끔일 때 걸음 수
   h_edge: 3           # 관계 의미 켬일 때 걸음 수
@@ -37,6 +38,7 @@ evidence:
   merge: true         # 같은 종류 합치기 (시험): merge_from 걸음 이상 같은 종류는 대표 1개 + 이름 목록
   merge_from: 2
   hop_decay: 0.5      # order=path 일 때 걸음마다 곱하는 값
+  max_chunk_tokens: 4000  # 청크 하나가 이보다 크면 근거에서 뺌 (쪼개지 않은 큰 jar JSON 등. 정답 청크 최대는 약 1,700)
 # 데이터 다리 (시험, 기본 끔): 벡터 입구 상위 pivots 개 아이템이 가진 데이터 특징(아래 관계)을 같이 가진 다른 아이템을 입구에 더함. 허브 규칙 적용
 feedback:
   pivots: 0

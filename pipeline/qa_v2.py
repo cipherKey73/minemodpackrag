@@ -45,6 +45,8 @@ for _i, _a in enumerate(sys.argv):
 K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"], CFG["entry"]["vec_walk"]
 K_MOD, THETA_MOD = CFG["entry"].get("k_mod", 0), CFG["entry"].get("theta_mod", 0.0)
 K_BM25 = CFG["entry"].get("k_bm25", 0)
+# 질문 속 모드가 확실하면 벡터 입구를 그 모드(+애드온) + 바닐라 + 팩 퀘스트·팩 가이드로 좁힌다 (2026-10-23 사용자 제안, 시험)
+MOD_SCOPE = CFG["entry"].get("mod_scope", False)
 # 모드 이름 글자 비교 (2026-10-23 사용자 결정): 소문자·글자/숫자만 남겨 비교, 같으면 일치, 아니면 글자 유사도 >= MOD_CHAR
 MOD_CHAR = CFG["entry"].get("mod_char", 0.9)
 # 설정 키 형제 (2026-10-23 사용자 결정): 도착한 설정 키와 같은 파일·같은 구역의 키가 SIB_MAX 개 이하면 같이 가져온다
@@ -66,7 +68,8 @@ EV_MAX_VEC = EV.get("max_vec", 0)
 # 같은 종류 합치기 (2026-10-23 사용자 승인, 시험): merge_from 걸음 이상에서 온 같은 종류 청크는 대표 1개 + "외 N개" 이름 목록
 EV_MERGE, EV_MERGE_FROM = EV.get("merge", False), EV.get("merge_from", 2)
 EV_HOP_DECAY = EV.get("hop_decay", 0.5)
-CODE_FIRST = EV.get("code_first", 8)   # 이름 입구 뒤에 먼저 둘 코드 청크 수
+CODE_FIRST = EV.get("code_first", 8)
+CHUNK_TOKENS = EV.get("max_chunk_tokens", 0)   # 청크 하나가 이보다 크면 근거에서 뺀다 (0 = 없음). 쪼개지 않은 큰 파일 대비   # 이름 입구 뒤에 먼저 둘 코드 청크 수
 # 간선 두 종류 (2026-10-23 사용자 제안, 시험): pipeline/edge_kinds.yaml 의 terminal 간선으로 온 노드는
 # 도착으로만 치고 근거·따라가기에서 뺀다 (도착 ID 가 출발 청크에 이미 적혀 있음). 질문 이름·입구는 예외
 EDGE_KINDS = CFG["walk"].get("edge_kinds", False)
@@ -176,10 +179,22 @@ class Chunks:
         hits = [(self.vec_ids[i], round(float(sc[i]), 2)) for i in order if sc[i] > 0]
         return hits, list(dict.fromkeys(n for cid, _ in hits for n in self.by_id[cid]["node_ids"]))
 
-    def search(self, model, q, namespaces=None, k=None, theta=None):
+    def search(self, model, q, namespaces=None, k=None, theta=None, shared=False):
+        """shared=True: namespaces 밖이어도 바닐라(minecraft)·퀘스트·챕터·팩 가이드(kubejs)는 허용"""
         k, theta = k or K_FIND, THETA_FIND if theta is None else theta
         qv = model.encode([q], normalize_embeddings=True, prompt_name="query")[0]
         s = self.V @ qv
+        if namespaces and shared:
+            if not hasattr(self, "ns"):
+                self.ns = np.array([ns_of(cid) for cid in self.vec_ids])
+            if not hasattr(self, "kinds"):
+                self.kinds = np.array([self.by_id[c]["kind"] for c in self.vec_ids])
+            if not hasattr(self, "packguide"):
+                self.packguide = np.array([short(c).startswith("guide:kubejs") for c in self.vec_ids])
+            ok = (np.isin(self.ns, list(namespaces) + ["minecraft"]) | np.isin(self.kinds, ["Quest", "Chapter"])
+                  | self.packguide)
+            s = np.where(ok, s, -1)
+            namespaces = None
         if VEC_KINDS != "all":
             if not hasattr(self, "kinds"):
                 self.kinds = np.array([self.by_id[c]["kind"] for c in self.vec_ids])
@@ -1025,14 +1040,19 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             return r
         qe = prep["question_en"]
         # 질문 속 모드로는 거르지 않음 (검토 의견). 드롭다운으로 고른 모드면 그 범위 안에서만
-        hits, vec_start = chunks.search(model, qe, nss if scoped else None)
+        # 질문 속 모드가 확실하고 (모두 ok) 이름이 모두 그 모드 안에서 찾아졌으면 벡터 입구를 그 모드로 좁힌다
+        sure = (MOD_SCOPE and nss and prep["mods"] and not notes and not any(a.get("mods") is not None for a in asks)
+                and all(ns_of(n) in nss for n in name_start if short(n).startswith(("item:", "block:"))))
+        if sure:
+            log.append(f"mod scope: 벡터 입구를 {sorted(nss)} + 바닐라·퀘스트·팩 가이드로 좁힘")
+        hits, vec_start = chunks.search(model, qe, nss if (scoped or sure) else None, shared=bool(sure) and not scoped)
         if K_BM25:   # 단어 일치 입구 (시험): 질문 영어 + 뽑은 이름
             bh, bn = chunks.bm25(" ".join([qe] + prep["names"]), K_BM25)
             log.append(f"entry(bm25): {[(short(c), s) for c, s in bh]}")
             vec_start += [n for n in bn if n not in vec_start]
         if FB_PIVOTS:   # 데이터 다리: 벡터 입구 상위 아이템 -> 그 태그·속성·설정 -> 같은 것을 가진 다른 아이템 (허브 규칙)
             vec_start += [n for n in feedback(hits, chunks, qv_of(model, qe), log) if n not in vec_start]
-        if nss and K_MOD and not scoped:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
+        if nss and K_MOD and not scoped and not sure:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
             mh, mn = chunks.search(model, qe, nss, k=K_MOD, theta=THETA_MOD)
             log.append(f"entry(mod vector): {[(short(c), s) for c, s in mh]}")
             vec_start += [n for n in mn if n not in vec_start]
@@ -1136,6 +1156,11 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             order = list(dict.fromkeys([k for k in order if k in name_k] + code_k + order))
         pool = {**{k: chunks.by_id[k] for k in order if k in chunks.by_id}, **collected}
         order = merge_same_kind(order, pool, walk.hop_of, log, slugs)
+        if CHUNK_TOKENS:
+            big = [k for k in order if n_tokens(pool[k]["text"]) > CHUNK_TOKENS]
+            if big:
+                log.append(f"big chunk: {CHUNK_TOKENS} 토큰 넘는 청크 {len(big)}개 뺌 {[short(k) for k in big][:5]}")
+                order = [k for k in order if k not in big]
         order, total = order[:MAX_CHUNKS], 0
         if EV_TOKENS:   # 토큰 상한: 넘치는 청크부터 뺀다 (첫 청크는 항상 넣음)
             keep_k = []
