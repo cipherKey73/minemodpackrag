@@ -454,3 +454,71 @@ def jar_json_plan(extracted_dir, mods):
         final.append({"path": path, "winner": winner, "active": act, "reason": why,
                       "sources": [s for s, _ in srcs], "jar_conflict": len(jar_srcs) > 1, "json": js})
     return shared, final
+
+
+# ------------------------------------------------------------ 소스 코드 (공유 층, 클래스 규칙)
+def load_sources(g, sources_dir):
+    """받은 소스(sources/<modid>/<version>/.fetched.json)를 그래프에 있는 Class 에만 붙인다 (클래스 규칙).
+    Class 노드에 source 원문, Method 노드(그래프에 있는 클래스의 것만), Class -TMP_CLASS_METHOD-> Method (임시 이름).
+    Event 노드는 v1 과 같이 노드만. 디컴파일 없음: 공개 저장소 원문만 읽는다."""
+    from pipeline import java_split
+    from pipeline.records import IMPORT_RE, SOURCE_REL_NAMES, _listener_units, _type_units
+    seen_dirs = set()
+    for fj in sorted(Path(sources_dir).glob("*/*/.fetched.json")):
+        info = json.loads(fj.read_text())
+        mod_id, version = fj.parent.parent.name, fj.parent.name
+        mod_key = f"{mod_id}@{version}"
+        root = Path(info.get("shared_with") or fj.parent)
+        if str(root) in seen_dirs:
+            continue  # 같은 저장소를 쓰는 모드(Mekanism 4종)는 한 번만 읽는다
+        seen_dirs.add(str(root))
+        ver = {"source_mod_key": mod_key, "git_repo": info["repo"], "git_ref": info["ref"],
+               "git_commit": info["commit"], "git_method": info["method"]}
+        for p in sorted(root.rglob("*.java")):
+            src = p.read_text(encoding="utf-8", errors="replace")
+            rel = str(p.relative_to(Path(sources_dir))).replace("\\", "/")
+            try:
+                package, tops = java_split.parse(src)
+            except Exception:
+                g.notes["source_parse_error"] += 1
+                continue
+            imports = {i.rsplit(".", 1)[-1]: i for i in IMPORT_RE.findall(java_split.mask(src))}
+            local = {}
+
+            def collect(td):
+                local[td.simple] = td.name
+                for mb in td.members:
+                    if mb.kind == "type":
+                        collect(mb.type_decl)
+            for td in tops:
+                collect(td)
+            ctx = {"src": src, "rel": rel, "ver": ver, "package": package, "imports": imports,
+                   "local": local, "methods": []}
+            stats = Counter()
+            units = list(_type_units_all(tops, ctx, stats, _type_units)) + list(_listener_units(ctx, stats))
+            for kind, *rest in units:
+                if kind != "node":
+                    continue
+                label, props = rest
+                if label == "Class":
+                    name = props["node_id"][len("class:"):]
+                    nid = g.class_ids.get(name)
+                    if not nid:
+                        g.notes["source_class_not_in_graph"] += 1
+                        continue
+                    g.nodes[nid][1].update(to_props({k: v for k, v in props.items() if k != "node_id"}))
+                    g.notes["source_class_attached"] += 1
+                elif label == "Method":
+                    cid = g.class_ids.get(props["class_name"])
+                    if not cid:
+                        continue
+                    mid = f"{props['node_id']}@{mod_key}"
+                    g.node(mid, {"Method"}, dict(props, node_id=mid, mod_key=mod_key), pack_layer=False)
+                    g.rel(SOURCE_REL_NAMES["class_method"], cid, mid)
+                elif label == "Event":
+                    g.node(props["node_id"], {"Event"}, props, pack_layer=False)
+
+
+def _type_units_all(tops, ctx, stats, type_units):
+    for td in tops:
+        yield from type_units(td, ctx, covered=False, stats=stats)
