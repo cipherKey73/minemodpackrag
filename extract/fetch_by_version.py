@@ -63,17 +63,38 @@ def find_version_commit(dest, version):
     return start, end
 
 
+def rename_retry(src, dst, tries=10):
+    """Windows 는 git·백신이 파일을 잠깐 잡고 있으면 이름 바꾸기가 거부된다 -> 잠시 뒤 다시"""
+    for i in range(tries):
+        try:
+            src.rename(dst)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(2 + i)
+
+
 def fetch_one(r, root):
+    try:
+        return _fetch_one(r, root)
+    except Exception as e:  # 한 모드 실패가 전체를 멈추지 않게
+        return f"FAIL {r['mod_key']} {type(e).__name__}: {str(e)[:200]}", None
+
+
+def _fetch_one(r, root):
     """한 모드. 결과 줄(문자열)과 성공 시 폴더를 돌려준다. 받는 중에는 <폴더>.tmp 에 받고 끝나면 이름을 바꾼다"""
     dest = root / r["mod_id"] / r["version"]
     ref = r["tag"] or branch_of(r["version_basis"]) or "(default)"
     if (dest / ".fetched.json").exists():
         return f"exists {r['mod_key']}", dest
+    if (dest / ".no_version_match.json").exists():
+        return f"NO VERSION MATCH (earlier) {r['mod_key']} {ref}", None
     if dest.exists():
         return f"SKIP folder exists without .fetched.json {r['mod_key']}", None
     tmp = dest.parent / (dest.name + ".tmp")
     if tmp.exists():
-        tmp.rename(dest.parent / (dest.name + f".stale{int(time.time())}"))
+        rename_retry(tmp, dest.parent / (dest.name + f".stale{int(time.time())}"))
     tmp.parent.mkdir(parents=True, exist_ok=True)
     if r["tag"]:
         res = git("clone", "--depth", "1", "--branch", r["tag"], r["repo"], str(tmp))
@@ -91,13 +112,13 @@ def fetch_one(r, root):
         start, end = find_version_commit(tmp, r["version"])
         if not end:
             (tmp / ".no_version_match.json").write_text(json.dumps({"repo": r["repo"], "ref": ref}))
-            tmp.rename(dest)
+            rename_retry(tmp, dest)
             return f"NO VERSION MATCH {r['mod_key']} {ref}", None
         git("checkout", "-q", end, cwd=tmp)
         info = {"repo": r["repo"], "ref": ref, "commit": end, "method": "gradle.properties version range end",
                 "range_start": start}
     (tmp / ".fetched.json").write_text(json.dumps(info))
-    tmp.rename(dest)
+    rename_retry(tmp, dest)
     return f"ok {r['mod_key']} {info['method']} {info['commit'][:10]}", dest
 
 
