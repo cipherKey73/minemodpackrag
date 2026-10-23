@@ -26,8 +26,11 @@ def tag(model_name):
 
 
 def load_model(name):
-    m = SentenceTransformer(name, device="cuda", cache_folder=str(MODEL_DIR),
-                            model_kwargs={"torch_dtype": torch.float16, "attn_implementation": "sdpa"})
+    # GPU 가 없으면(드라이버 오류로 빠졌을 때 등) CPU 로. 질문 벡터처럼 짧은 입력은 CPU 로도 충분하다
+    gpu = torch.cuda.is_available()
+    m = SentenceTransformer(name, device="cuda" if gpu else "cpu", cache_folder=str(MODEL_DIR),
+                            model_kwargs={"torch_dtype": torch.float16 if gpu else torch.float32,
+                                          "attn_implementation": "sdpa"})
     m.max_seq_length = MAX_SEQ
     return m
 
