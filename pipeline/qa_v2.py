@@ -813,6 +813,9 @@ def list_with_tools(llm, question, groups, log):
                     + "; ".join(f"{k} ({freq[k]}, {str(cnt.get(k))[:30]})" for k in top))
     msgs = [{"role": "system", "content":
              "Answer a list question about a Minecraft modpack from candidate groups built from the game dump. "
+             "Every item in a group is already connected to the thing the question names (the group name says how; "
+             "e.g. 'input (recipe slot)' = recipes that use it, 'results of those recipes' = what those recipes make), "
+             "so do not re-check that link; filter only on the question's condition. "
              "If the question has a condition, call filter_items with an exact field name from the field list "
              "(each call filters the whole group; set on_previous=true to filter the result of your previous "
              "filter on that group instead). To see a whole group, call list_group. Do not invent items or values: list only items returned by the tools. "
