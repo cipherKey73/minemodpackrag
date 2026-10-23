@@ -12,6 +12,7 @@
 출력: <pack 폴더>/build_v2/qa_v2_results.json
 """
 import json
+import time
 import re
 import sys
 from pathlib import Path
@@ -212,25 +213,28 @@ def explore_code(llm, question, collected, log):
              "You are looking at Java source chunks from Minecraft mods. If answering the question needs a "
              "definition that is referenced but not shown (a superclass, a constant, a method), call "
              "find_definition with that exact name and the class id (the chunk id starting with 'class:') where "
-             "it is used. Call tools only when needed. Reply 'done' when nothing else is needed."},
+             "it is used. If several names are needed, request them all in the same turn (parallel calls). "
+             "Call tools only when needed. Reply 'done' when nothing else is needed."},
             {"role": "user", "content": f"Question: {question}\n\nCode chunks:\n{qa_min.fmt(code)}"}]
     tool = json.loads(json.dumps(qa_min.TOOL))
+    from concurrent.futures import ThreadPoolExecutor
     for _ in range(qa_min.MAX_TOOL_CALLS):
-        resp = llm.chat.completions.create(model=qa_min.MODEL, messages=msgs, tools=[tool])
+        resp = llm.chat.completions.create(model=qa_min.MODEL, messages=msgs, tools=[tool],
+                                           parallel_tool_calls=True)
         m = resp.choices[0].message
         if not m.tool_calls:
             log.append(f"code: LLM 종료 ({(m.content or '').strip()[:80]})")
             return
         msgs.append(m.model_dump(exclude_none=True))
-        tc = m.tool_calls[0]
-        args = json.loads(tc.function.arguments)
-        res, added = find_definition(args.get("name", ""), args.get("in_class"))
-        log.append(f"tool: find_definition({args}) scope={res.get('scope')} total={res.get('total')} -> {list(added)}")
-        collected.update({k: v for k, v in added.items() if k not in collected})
-        msgs.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(
-            {**res, "chunks": {k: v["text"] for k, v in added.items()}}, ensure_ascii=False)[:20000]})
-        for extra in m.tool_calls[1:]:
-            msgs.append({"role": "tool", "tool_call_id": extra.id, "content": "skipped: one call per turn"})
+        # 한 응답의 도구 요청을 모두 같이 실행한다 (LLM 호출 횟수를 줄이려고, 2026-10-23 사용자 승인)
+        calls = [(tc, json.loads(tc.function.arguments)) for tc in m.tool_calls]
+        with ThreadPoolExecutor(min(8, len(calls))) as ex:
+            results = list(ex.map(lambda c: find_definition(c[1].get("name", ""), c[1].get("in_class")), calls))
+        for (tc, args), (res, added) in zip(calls, results):
+            log.append(f"tool: find_definition({args}) scope={res.get('scope')} total={res.get('total')} -> {list(added)}")
+            collected.update({k: v for k, v in added.items() if k not in collected})
+            msgs.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(
+                {**res, "chunks": {k: v["text"] for k, v in added.items()}}, ensure_ascii=False)[:20000]})
     log.append(f"code: 최대 {qa_min.MAX_TOOL_CALLS}회 도달")
 
 
@@ -259,6 +263,91 @@ def source_status(collected):
     return out
 
 
+# ------------------------------------------------------------------ 목록형 (설계 ④-B)
+LIST_MAX = 2000          # 한 관계 묶음에서 나열할 최대 개수
+THETA_KEY = 0.5          # 필터 field 와 항목 JSON 키 경로의 임베딩 유사도 하한
+OPS = {"==": lambda a, b: a == b, "!=": lambda a, b: a != b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b,
+       "<": lambda a, b: a < b, "<=": lambda a, b: a <= b, "contains": lambda a, b: str(b).lower() in str(a).lower()}
+
+
+def list_path(start, filters, model, log):
+    """입구에서 1걸음 이웃을 관계별로 묶어 LLM 없이 나열한다. 칸 목록은 걸음에 넣지 않는다.
+    어느 관계를 고를지(관계 의미 유사도 θ_edge)는 간선 의미 문장이 v2 이름으로 정해진 뒤에 붙인다 -> 지금은 전부"""
+    rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+               "AND NOT (type(r) IN $fwd_only AND startNode(r) <> a) "
+               "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
+               "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
+               "WITH a, r, b, r2, CASE WHEN b:JeiSlotList THEN c ELSE b END AS t WHERE t IS NOT NULL "
+               "RETURN a.node_id AS a, type(r) AS rel, startNode(r) = a AS out, type(r2) AS rel2, "
+               "t.node_id AS t, t.name_en AS name, [l IN labels(t) WHERE l <> 'Node'] AS labels",
+               ids=start, types=FOLLOW + ["ingredients"], slot=SLOT_RELS, fwd_only=FORWARD_ONLY)
+    groups = {}
+    for r in rows:
+        if r["rel2"]:   # 칸 목록을 지난 경우: 레시피 쪽에서 본 칸 역할 (input/output/catalyst) 로 묶는다
+            key = f"{r['rel2']} (recipe slot)" if r["rel"] == "ingredients" else f"recipe {r['rel']} -> {r['rel2']}"
+        else:
+            key = f"-{r['rel']}->" if r["out"] else f"<-{r['rel']}-"
+        g = groups.setdefault(key, {})
+        g.setdefault(r["t"], {"id": short(r["t"]), "name": r["name"], "labels": r["labels"], "from": short(r["a"])})
+    log.append("list: " + ", ".join(f"{k} {len(v)}" for k, v in groups.items()))
+    if filters:
+        groups = {k: apply_filters(v, filters, model, log) for k, v in groups.items()}
+    return {k: list(v.values())[:LIST_MAX] for k, v in groups.items() if v}
+
+
+def _flatten(obj, path=""):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from _flatten(v, f"{path}.{k}" if path else k)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _flatten(v, path + "[]")
+    else:
+        yield path, obj
+
+
+def apply_filters(items, filters, model, log):
+    """조건 field 를 항목 JSON 키 경로와 임베딩으로 맞추고(키 이름이 모드마다 달라서), 값 비교는 코드로"""
+    from pipeline.graph_v2 import _unjson
+    ids = [PFX + v["id"] if not v["id"].startswith(("class:", "method:", "guide:", "jar_json:")) else v["id"]
+           for v in items.values()]
+    props = {r["id"]: r["p"] for r in run("MATCH (n:Node) WHERE n.node_id IN $ids RETURN n.node_id AS id, "
+                                          "properties(n) AS p", ids=ids)}
+    flat = {nid: [(k, v) for key, val in p.items() for k, v in _flatten(_unjson(val), key)]
+            for nid, p in props.items()}
+    keys = sorted({k for kv in flat.values() for k, _ in kv})
+    if not keys:
+        return {}
+    K = model.encode(keys, normalize_embeddings=True, convert_to_numpy=True)
+    out = dict(items)
+    for f in filters:
+        fv = model.encode([f["field"]], normalize_embeddings=True, convert_to_numpy=True)[0]
+        sim = K @ fv
+        best = {keys[i]: float(sim[i]) for i in np.argsort(-sim)[:20] if sim[i] >= THETA_KEY}
+        log.append(f"filter {f}: 키 후보 {list(best.items())[:5]}")
+        keep = {}
+        for nid, v in out.items():
+            vals = [val for k, val in flat.get(PFX + v["id"], flat.get(v["id"], [])) if k in best]
+            try:
+                if any(OPS[f["op"]](val, f["value"]) for val in vals
+                       if isinstance(val, (int, float)) == isinstance(f["value"], (int, float))):
+                    keep[nid] = v
+            except TypeError:
+                continue
+        out = keep
+    return out
+
+
+def format_list(groups):
+    lines = []
+    for k, items in groups.items():
+        lines.append(f"[{k}] {len(items)}개")
+        lines += [f"- {it['name'] or it['id']} ({it['id']})" for it in items[:200]]
+        if len(items) > 200:
+            lines.append(f"- ... 외 {len(items) - 200}개")
+    return "\n".join(lines) or "연결된 항목 없음"
+
+
 def main():
     from pipeline.name_resolve import Names
     from pipeline.step4_embed import load_model
@@ -268,6 +357,17 @@ def main():
     else:
         qs = args
     chunks, llm = Chunks(), qa_min.client()
+    # LLM 호출 수·시간을 질문마다 기록 (속도 개선 전후 비교용)
+    raw_create = llm.chat.completions.create
+
+    def counted(*a, **k):
+        t = time.time()
+        try:
+            return raw_create(*a, **k)
+        finally:
+            LLM_STATS["calls"] += 1
+            LLM_STATS["seconds"] += time.time() - t
+    llm.chat.completions.create = counted
     model = load_model(EMBED_MODEL)
     N = Names(model=model)
     # v2 의 Mod 노드 ID 는 팩 접두어가 붙어 있다 -> 모드 사전 키를 접두어 없는 모드 ID 로
@@ -290,7 +390,20 @@ def main():
     print("->", out)
 
 
+LLM_STATS = {"calls": 0, "seconds": 0.0}
+
+
 def ask(q, chunks, llm, model, N):
+    LLM_STATS.update(calls=0, seconds=0.0)
+    t0 = time.time()
+    r = _ask(q, chunks, llm, model, N)
+    r["timing"] = {"total_s": round(time.time() - t0, 1), "llm_calls": LLM_STATS["calls"],
+                   "llm_s": round(LLM_STATS["seconds"], 1)}
+    print("timing", r["timing"], flush=True)
+    return r
+
+
+def _ask(q, chunks, llm, model, N):
     if True:
         log = []
         prep, _ = prepare(llm, qa_min.MODEL, q)
@@ -306,6 +419,12 @@ def ask(q, chunks, llm, model, N):
         log.append(f"entry(name): {[short(n) for n in name_start]}")
         log.append(f"entry(vector): {[(short(c), s) for c, s in hits]}")
         start = list(dict.fromkeys(name_start + vec_start))
+        if prep["type"] == "list":
+            groups = list_path(name_start or vec_start, prep.get("filter") or [], model, log)
+            r = {"question": q, "question_en": qe, "type": "list", "answer": format_list(groups),
+                 "list": groups, "start_nodes": [short(n) for n in (name_start or vec_start)], "log": log}
+            print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
+            return r
         reached, paths = walk(start, nss)
         collected = {}
         for n in reached:
