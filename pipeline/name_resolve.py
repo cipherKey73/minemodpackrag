@@ -65,14 +65,24 @@ class Names:
         if self._vec is None:
             item_keys, mod_keys = sorted(self.items), sorted(self.mods)
             meta_p, npy_p = NAME_VECTORS.with_suffix(".json"), NAME_VECTORS.with_suffix(".npy")
+            old = {}
             if meta_p.exists() and npy_p.exists():
                 meta = json.load(open(meta_p, encoding="utf-8"))
+                OV = np.load(npy_p)
                 if meta["items"] == item_keys and meta["mods"] == mod_keys:
-                    V = np.load(npy_p)
-                    self._vec = (item_keys, V[:len(item_keys)], mod_keys, V[len(item_keys):])
+                    self._vec = (item_keys, OV[:len(item_keys)], mod_keys, OV[len(item_keys):])
                     return self._vec
-            texts = [self.display[k] for k in item_keys] + [self.mod_display[k] for k in mod_keys]
-            V = self.model().encode(texts, batch_size=256, normalize_embeddings=True, convert_to_numpy=True)
+                # 목록이 바뀌었으면 새로 들어온 이름만 계산한다 (예전 벡터는 이름 단위로 재사용)
+                old = {("item", k): OV[i] for i, k in enumerate(meta["items"])}
+                old.update({("mod", k): OV[len(meta["items"]) + i] for i, k in enumerate(meta["mods"])})
+            want = [("item", k, self.display[k]) for k in item_keys] + \
+                   [("mod", k, self.mod_display[k]) for k in mod_keys]
+            todo = [w for w in want if (w[0], w[1]) not in old]
+            if todo:
+                NV = self.model().encode([w[2] for w in todo], batch_size=256, normalize_embeddings=True,
+                                         convert_to_numpy=True)
+                old.update({(w[0], w[1]): v for w, v in zip(todo, NV)})
+            V = np.stack([old[(w[0], w[1])] for w in want])
             np.save(npy_p, V)
             json.dump({"items": item_keys, "mods": mod_keys}, open(meta_p, "w", encoding="utf-8"))
             self._vec = (item_keys, V[:len(item_keys)], mod_keys, V[len(item_keys):])
