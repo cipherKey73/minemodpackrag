@@ -37,7 +37,7 @@ def save_cache(d, hashes, vecs):
 
 
 def _oom(e):
-    return isinstance(e, (torch.OutOfMemoryError, RuntimeError)) and "out of memory" in str(e).lower()
+    return "out of memory" in str(e).lower()   # torch.OutOfMemoryError 와 CUDA AcceleratorError 둘 다
 
 
 def encode_or_shorten(model, texts, hashes, cache):
