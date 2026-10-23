@@ -1079,6 +1079,25 @@ def _tag_fallback(name, log):
     return out
 
 
+def word_in_mod(name, mods, N):
+    """말한 모드 안에서 (없으면 그 애드온까지), 질문 이름의 단어를 모두 온전한 단어로 포함하는
+    아이템·블록 이름이 하나뿐이면 그 노드들. mods = [말한 모드, 모드+애드온] 순"""
+    words = re.findall(r"[a-z0-9]+", name.lower())
+    if not words:
+        return []
+    for scope in mods:
+        hits = {}
+        for key, nodes in N.items.items():
+            kw = set(re.findall(r"[a-z0-9]+", key))
+            if all(w in kw for w in words):
+                inside = [x for x in nodes if ns_of(x) in scope and short(x).startswith(("item:", "block:"))]
+                if inside:
+                    hits[key] = inside
+        if hits:
+            return next(iter(hits.values())) if len(hits) == 1 else []
+    return []
+
+
 def resolve_v2(prep, N, log, ui_mod=None):
     """모드 규칙 (2026-10-23 사용자 결정)
     A. 드롭다운(ui_mod)으로 모드를 골랐으면 범위를 그 모드(+애드온)로 한정한다. 다른 모드 것을 물은 건 사용자 잘못.
@@ -1150,6 +1169,10 @@ def resolve_v2(prep, N, log, ui_mod=None):
                 log.append(f"name {n}: 말한 모드({said})가 아니라 {real} -> 답에서 정정")
         elif r["status"] == "ambiguous":
             asks.append(r)
+        elif family and (word := word_in_mod(n, [named, family], N)):
+            # 말한 모드 안에서 질문 이름의 단어를 모두 포함한 아이템 이름이 하나뿐이면 그것 (약어: Create 의 fan -> Encased Fan)
+            start += [x for x in word if x not in start]
+            log.append(f"name {n}: 모드 안 단어 일치 -> {[short(x) for x in word]}")
         else:
             rm = N.resolve_mod(n)   # 이름이 모드 이름이면 모드 노드를 입구로 (예: "Logistic Network" -> Logistics Networks)
             if rm["status"] == "ok":
