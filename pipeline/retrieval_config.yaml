@@ -4,6 +4,7 @@
 
 # ======================================== 쓰는 값 ========================================
 entry:
+  vector_store: chroma # 질문 벡터 입구 검색: chroma (data/chroma 의 graph_entry, python -m pipeline.chroma_load 로 적재) | numpy
   k_find: 30          # 벡터 입구 후보 수 (top_k 30)
   theta_find: 0.5     # 벡터 입구 최저 유사도
   vec_walk: 3         # 벡터 입구 중 따라가기를 시작할 상위 개수 (나머지는 입구·근거로만)

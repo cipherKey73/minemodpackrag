@@ -74,6 +74,7 @@ MAX_HOPS, H_EDGE = CFG["walk"]["max_hops"], CFG["walk"]["h_edge"]
 MAX_NODES = CFG["walk"]["max_nodes"]       # 안전 상한 (허브 규칙이 먼저 거른다)
 MAX_CHUNKS = CFG["evidence"]["max_chunks"]     # 답변 LLM 에 넣을 근거 청크 상한
 HUB_CAP, HUB_KEEP, HUB_FETCH = CFG["hub"]["hub_cap"], CFG["hub"]["hub_keep"], CFG["hub"]["hub_fetch"]
+VECTOR_STORE = CFG["entry"].get("vector_store", "numpy")   # chroma (data/chroma 의 graph_entry) | numpy (emb_cache 직접)
 EV = CFG.get("evidence", {})
 EV_ORDER, EV_TOKENS = EV.get("order", "walk"), EV.get("max_tokens", 0)
 # 레시피에서 칸 목록 너머로 도착한 아이템(재료·결과)은 근거 청크에서 뺀다 (레시피 청크에 이미 ID 가 있음). 도착으로는 친다
@@ -169,6 +170,23 @@ class Chunks:
             return self.all_V[self.row[c["hash"]]]
         return None
 
+    def _search_chroma(self, qv, namespaces, k, theta, shared):
+        if not hasattr(self, "_col"):
+            from pipeline.chroma_load import collection
+            self._col = collection()
+        conds = []
+        if namespaces:
+            ns = sorted(set(namespaces) | ({"minecraft"} if shared else set()))
+            c = {"ns": {"$in": ns}}
+            conds.append({"$or": [c, {"kind": {"$in": ["Quest", "Chapter"]}}, {"packguide": True}]} if shared else c)
+        if VEC_KINDS != "all":
+            conds.append({"kind": {"$in": list(VEC_KINDS)}})
+        where = conds[0] if len(conds) == 1 else ({"$and": conds} if conds else None)
+        res = self._col.query(query_embeddings=[qv.tolist()], n_results=k, where=where, include=["distances"])
+        hits = [(cid, round(1 - d, 3)) for cid, d in zip(res["ids"][0], res["distances"][0])]
+        nodes = list(dict.fromkeys(n for cid, sc in hits if sc >= theta for n in self.by_id[cid]["node_ids"]))
+        return hits, nodes
+
     # ---- 단어 일치 입구 (BM25, 2026-10-23 사용자 제안으로 시험). 벡터 입구와 같은 청크, 같은 텍스트
     def bm25(self, q, k):
         if not hasattr(self, "_bm"):
@@ -196,9 +214,12 @@ class Chunks:
         return hits, list(dict.fromkeys(n for cid, _ in hits for n in self.by_id[cid]["node_ids"]))
 
     def search(self, model, q, namespaces=None, k=None, theta=None, shared=False):
-        """shared=True: namespaces 밖이어도 바닐라(minecraft)·퀘스트·챕터·팩 가이드(kubejs)는 허용"""
+        """질문 벡터 입구. Chroma 컬렉션 graph_entry 에서 찾는다 (VECTOR_STORE=chroma, 2026-10-23 사용자 결정).
+        shared=True: namespaces 밖이어도 바닐라(minecraft)·퀘스트·챕터·팩 가이드(kubejs)는 허용"""
         k, theta = k or K_FIND, THETA_FIND if theta is None else theta
         qv = model.encode([q], normalize_embeddings=True, prompt_name="query")[0]
+        if VECTOR_STORE == "chroma":
+            return self._search_chroma(qv, namespaces, k, theta, shared)
         s = self.V @ qv
         if namespaces and shared:
             if not hasattr(self, "ns"):
