@@ -18,6 +18,7 @@ from pipeline.step4_embed import MAX_SEQ, load_model, tag
 
 MODEL = "Qwen/Qwen3-Embedding-0.6B"
 SAVE_EVERY = 50    # 묶음 수
+TOKENS_PER_GB = 1024   # 묶음 토큰 수 / 빈 GPU 메모리. 넘치면 encode_or_shorten 이 묶음을 반으로 나눈다
 FALLBACK_SEQ = [4096, 2048]   # GPU 메모리가 모자라면 이 길이로 잘라 다시 (자르기만, 설계 허용)
 
 
@@ -35,8 +36,23 @@ def save_cache(d, hashes, vecs):
     (d / "hashes.json").write_text(json.dumps(hashes), encoding="utf-8")
 
 
+def _oom(e):
+    return isinstance(e, (torch.OutOfMemoryError, RuntimeError)) and "out of memory" in str(e).lower()
+
+
 def encode_or_shorten(model, texts, hashes, cache):
-    """긴 청크 하나에서 GPU 메모리가 모자라면 입력 길이 상한을 낮춰 다시 계산하고, 잘린 청크를 기록한다"""
+    """메모리에 맞춰 계산한다: 묶음이 GPU 에 안 들어가면 반으로 나눠 다시, 한 개도 안 들어가면
+    입력 길이 상한을 낮춰 다시 계산하고 잘린 청크를 기록한다"""
+    if len(texts) > 1:
+        try:
+            return model.encode(texts, batch_size=len(texts), normalize_embeddings=True, convert_to_numpy=True)
+        except Exception as e:
+            if not _oom(e):
+                raise
+            torch.cuda.empty_cache()
+            h = len(texts) // 2
+            return np.concatenate([encode_or_shorten(model, texts[:h], hashes[:h], cache),
+                                   encode_or_shorten(model, texts[h:], hashes[h:], cache)])
     for seq in [MAX_SEQ] + FALLBACK_SEQ:
         model.max_seq_length = seq
         try:
@@ -46,8 +62,8 @@ def encode_or_shorten(model, texts, hashes, cache):
                     for h in hashes:
                         f.write(json.dumps({"hash": h, "max_seq": seq}) + "\n")
             return v
-        except (torch.OutOfMemoryError, RuntimeError) as e:
-            if "out of memory" not in str(e).lower():
+        except Exception as e:
+            if not _oom(e):
                 raise
             torch.cuda.empty_cache()
         finally:
@@ -58,7 +74,7 @@ def encode_or_shorten(model, texts, hashes, cache):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pack")
-    ap.add_argument("--token_budget", type=int, default=4096)
+    ap.add_argument("--token_budget", type=int, default=16384, help="상한. 실제 값은 빈 GPU 메모리로 정한다")
     args = ap.parse_args()
     build = Path(args.pack).parent / "build_v2"
     cache = build / "emb_cache" / tag(MODEL)
@@ -74,6 +90,10 @@ def main():
     if not todo:
         return
     model = load_model(MODEL)
+    # 묶음 크기를 지금 비어 있는 GPU 메모리에 맞춘다 (모델을 올린 뒤 남은 양 기준, 1 GB 당 TOKENS_PER_GB 토큰)
+    free = torch.cuda.mem_get_info()[0] / 2 ** 30
+    budget = max(MAX_SEQ, min(args.token_budget, int(free * TOKENS_PER_GB)))
+    print(f"GPU 빈 메모리 {free:.1f} GB -> 묶음 토큰 상한 {budget}", flush=True)
     tok = model.tokenizer
     dim = model.get_sentence_embedding_dimension()
     if vecs is None:
@@ -82,7 +102,7 @@ def main():
     order = sorted(range(len(todo)), key=lambda i: lens[i])
     batches, cur = [], []
     for i in order:
-        if cur and (len(cur) + 1) * lens[i] > args.token_budget:
+        if cur and (len(cur) + 1) * lens[i] > budget:
             batches.append(cur)
             cur = []
         cur.append(i)
