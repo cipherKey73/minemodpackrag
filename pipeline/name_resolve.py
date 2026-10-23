@@ -25,7 +25,11 @@ NAME_VECTORS = BUILD / "names_qwen3"
 
 
 def namespace(node_id):
-    return node_id.split(":", 2)[1]
+    local = node_id.split("|", 1)[-1]                 # v2 팩 접두어 떼기
+    kind, _, rest = local.partition(":")
+    if kind == "registry_entry":                       # registry_entry:<레지스트리>#<ns>:<path>
+        rest = rest.split("#", 1)[-1]
+    return rest.split(":", 1)[0] if ":" in rest else kind
 
 
 class Names:

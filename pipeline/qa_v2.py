@@ -392,6 +392,7 @@ def main():
             short_k = k[len(PFX) + len("mod:"):]
             N.mods.setdefault(short_k, []).extend(v)
             N.mod_display.setdefault(short_k, N.mod_display.pop(k, short_k))
+    extend_names(N)
     qa_min.code_availability = source_status
     results = []
     for q in qs:
@@ -403,6 +404,106 @@ def main():
     out = BUILD / out_name
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print("->", out)
+
+
+# ------------------------------------------------------------------ 입구 (2026-10-23 사용자 승인)
+# 1. 이름 사전: Item·Block 에 더해 몹·효과·인챈트(덤프 lang 값), 퀘스트 제목(원본 lang)
+# 2. 못 맞춘 이름은 되묻지 않고 벡터 입구에 맡긴다. 되묻기는 같은 이름이 여러 모드에 있을 때만
+# 3. 모드 이름 -> 그 모드 + 그 모드를 required 로 두는 모드 (덤프 mod.json dependencies[].mod)
+# 4. 같은 이름 후보가 여럿이면 JEI 에 보이는 것(덤프 jei_ingredients visible)만. 통합으로 숨겨진 것은 뺀다
+REGISTRY_NAME_KEYS = {"EntityType": "entity", "MobEffect": "effect", "Enchantment": "enchantment"}
+
+
+def extend_names(N):
+    from pipeline.chunks_v2 import Lang
+    from pipeline.doc_chunks import clean
+    lang = Lang(PACK["dump_dir"]).entries
+    added = 0
+    for label, head in REGISTRY_NAME_KEYS.items():
+        for r in run(f"MATCH (n:`{label}`) RETURN n.node_id AS id, n.id AS rid"):
+            ns, _, path = (r["rid"] or "").partition(":")
+            name = lang.get(f"{head}.{ns}.{path}")
+            if name:
+                N.items.setdefault(name.strip().lower(), []).append(r["id"])
+                N.display.setdefault(name.strip().lower(), name.strip())
+                added += 1
+    for r in run("MATCH (q:Quest) RETURN q.node_id AS id, q.lang AS lang"):
+        title = clean((json.loads(r["lang"]) if r["lang"] else {}).get("title") or "")
+        if title:
+            N.items.setdefault(title.lower(), []).append(r["id"])
+            N.display.setdefault(title.lower(), title)
+            added += 1
+    # JEI 에 보이는 아이템 (통합으로 숨겨진 것 구분)
+    global JEI_VISIBLE
+    JEI_VISIBLE = set()
+    for f in Path(PACK["dump_dir"]).glob("*/jei_ingredients.json"):
+        for i in json.load(open(f, encoding="utf-8-sig")):
+            if i.get("type") == "item_stack" and i.get("visible") and i.get("id"):
+                JEI_VISIBLE.add(i["id"])
+    print(f"이름 사전 추가 {added}개, JEI 에 보이는 아이템 {len(JEI_VISIBLE):,}", flush=True)
+
+
+JEI_VISIBLE = set()
+
+
+def _rid(nid):
+    local = short(nid)
+    kind, _, rest = local.partition(":")
+    return rest.split("#", 1)[-1] if kind == "registry_entry" else rest
+
+
+def _visible_first(nodes):
+    """같은 이름 후보 중 JEI 에 보이는 아이템·블록만 (하나도 안 보이면 그대로)"""
+    items = [n for n in nodes if short(n).startswith(("item:", "block:"))]
+    vis = [n for n in items if _rid(n) in JEI_VISIBLE]
+    if not vis or len(vis) == len(items):
+        return nodes, []
+    hidden = [n for n in items if n not in vis]
+    return [n for n in nodes if n not in hidden], hidden
+
+
+def mod_family(mod_ids):
+    """모드 + 그 모드를 required 로 두는 모드 (덤프 dependencies[].mod, type=required)"""
+    rows = run("MATCH (a:Mod)-[r:`dependencies[].mod`]->(b:Mod) WHERE b.node_id IN $ids AND r.type = 'required' "
+               "RETURN a.node_id AS id", ids=list(mod_ids))
+    return set(mod_ids) | {r["id"] for r in rows}
+
+
+def resolve_v2(prep, N, log):
+    asks, mod_ids = [], set()
+    for m in prep["mods"]:
+        r = N.resolve_mod(m)
+        log.append(f"mod: {json.dumps(r, ensure_ascii=False)}")
+        if r["status"] == "ok":
+            mod_ids |= set(r["mods"])
+        else:
+            asks.append(r)
+    if mod_ids:
+        fam = mod_family(mod_ids)
+        log.append(f"mod family: {sorted(short(m) for m in fam)}")
+        mod_ids = fam
+    start = []
+    for n in prep["names"]:
+        r = N.resolve_item(n, sorted(mod_ids))
+        if r["status"] == "ambiguous" or (r["status"] == "ok" and len(r["nodes"]) > 1):
+            nodes, hidden = _visible_first(r["nodes"])
+            if hidden:
+                log.append(f"name {n}: JEI 에 숨겨진 후보 제외 {[short(h) for h in hidden]}")
+                r["nodes"] = nodes
+                cands = {}
+                for x in nodes:
+                    cands.setdefault(qa_min.node_namespace(short(x)), []).append(x)
+                r["candidates"] = cands
+                r["status"] = "ok" if len(cands) <= 1 else "ambiguous"
+        log.append(f"name: {json.dumps({k: r[k] for k in ('name', 'status', 'how') if k in r}, ensure_ascii=False)} "
+                   f"-> {[short(x) for x in r['nodes']][:8]}")
+        if r["status"] == "ok":
+            start += [x for x in r["nodes"] if x not in start]
+        elif r["status"] == "ambiguous":
+            asks.append(r)
+        else:
+            log.append(f"name {n}: 사전에 없음 -> 되묻지 않고 벡터 입구로")
+    return start, {short(m).removeprefix("mod:") for m in mod_ids}, asks
 
 
 LLM_STATS = {"calls": 0, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
@@ -425,8 +526,7 @@ def _ask(q, chunks, llm, model, N):
         log = []
         prep, _ = prepare(llm, qa_min.MODEL, q)
         log.append(f"prep: {json.dumps(prep, ensure_ascii=False)}")
-        name_start, nss, asks = qa_min.resolve(prep, N, None, log)
-        nss = {short(m).removeprefix("mod:") for m in nss}
+        name_start, nss, asks = resolve_v2(prep, N, log)
         if asks:
             r = {"question": q, "ask": qa_min.ask_message(q, asks, N), "log": log}
             print(json.dumps(r, ensure_ascii=False, indent=1), flush=True)
@@ -436,7 +536,9 @@ def _ask(q, chunks, llm, model, N):
         log.append(f"entry(name): {[short(n) for n in name_start]}")
         log.append(f"entry(vector): {[(short(c), s) for c, s in hits]}")
         start = list(dict.fromkeys(name_start + vec_start))
-        if prep["type"] == "list":
+        if prep["type"] == "list" and not name_start:
+            log.append("list: 이름 입구가 없어 조회형으로 처리 (성질로 고르는 목록은 벡터+LLM)")
+        if prep["type"] == "list" and name_start:
             groups = list_path(name_start or vec_start, prep.get("filter") or [], model, log)
             r = {"question": q, "question_en": qe, "type": "list", "answer": format_list(groups),
                  "list": groups, "start_nodes": [short(n) for n in (name_start or vec_start)], "log": log}
