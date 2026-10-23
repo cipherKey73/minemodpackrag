@@ -12,6 +12,7 @@
 출력: <pack 폴더>/build_v2/qa_v2_results.json
 """
 import json
+import os
 import time
 import re
 import sys
@@ -21,7 +22,9 @@ import numpy as np
 import yaml
 from dotenv import load_dotenv
 
-PACK_PATH = Path(sys.argv[1])
+# 팩 설정: 명령줄 첫 인자 (python -m pipeline.qa_v2 data/pack.yaml ...), 다른 곳에서 import 하면 환경 변수 PACK_YAML 또는 data/pack.yaml
+PACK_PATH = Path(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith((".yaml", ".yml"))
+                 else os.environ.get("PACK_YAML", Path(__file__).resolve().parent.parent / "data" / "pack.yaml"))
 PACK = yaml.safe_load(open(PACK_PATH, encoding="utf-8"))
 load_dotenv(PACK.get("env_file"))
 
@@ -1188,7 +1191,8 @@ def resolve_v2(prep, N, log, ui_mod=None):
 
 # ------------------------------------------------------------------ 채점용 (eval_v2.py)
 NO_ANSWER = False
-PREP_CACHE_PATH = BUILD.parent / "eval" / "prep_cache.json"   # 질문 준비 결과 캐시: 다시 채점할 때 토큰 0
+# 질문 준비 결과 캐시: 다시 채점할 때 토큰 0. 화면에서 쓸 때는 환경 변수 QA_PREP_CACHE 로 다른 파일 (채점 캐시와 안 섞이게)
+PREP_CACHE_PATH = Path(os.environ.get("QA_PREP_CACHE", BUILD.parent / "eval" / "prep_cache.json"))
 
 
 def cached_prep(llm, q):
@@ -1218,189 +1222,289 @@ def ask(q, chunks, llm, model, N, ui_mod=None):
     return r
 
 
-def _ask(q, chunks, llm, model, N, ui_mod=None):
-    if True:
+# ------------------------------------------------------------------ 질문 처리 그래프 (LangGraph, 2026-10-23 사용자 결정: 설계 맞추기)
+# 노드: prepare(질문 준비 LLM) -> resolve(이름·모드) -> [ask_back] | entry(벡터·모드 입구)
+#       -> [list_tools | list_code | vector_only] | walk(그래프 따라가기) -> evidence(근거 고르기)
+#       -> [END: 채점용] | code(코드 도구) -> answer(답변 LLM)
+from typing import Any, TypedDict
+
+
+class QAState(TypedDict, total=False):
+    question: str
+    ui_mod: Any
+    log: list
+    prep: dict
+    qe: str
+    name_start: list
+    nss: set
+    asks: list
+    scoped: bool
+    notes: list
+    hits: list
+    vec_start: list
+    start: list
+    qv: Any
+    vec_walk: list
+    reached: list
+    paths: list
+    collected: dict
+    stages: dict
+    result: dict
+
+
+def build_graph(chunks, llm, model, N):
+    from langgraph.graph import END, StateGraph
+
+    def prepare(s):
         log = []
-        prep = cached_prep(llm, q)
+        prep = cached_prep(llm, s["question"])
         log.append(f"prep: {json.dumps(prep, ensure_ascii=False)}")
-        name_start, nss, asks, scoped, notes = resolve_v2(prep, N, log, ui_mod)
-        if asks:
-            r = {"question": q, "ask": qa_min.ask_message(q, asks, N), "log": log}
-            print(json.dumps(r, ensure_ascii=False, indent=1), flush=True)
-            return r
-        qe = prep["question_en"]
-        # 질문 속 모드로는 거르지 않음 (검토 의견). 드롭다운으로 고른 모드면 그 범위 안에서만
-        # 질문 속 모드가 확실하고 (모두 ok) 이름이 모두 그 모드 안에서 찾아졌으면 벡터 입구를 그 모드로 좁힌다
-        sure = (MOD_SCOPE and (MOD_SCOPE != "llm" or prep.get("scope") == "single_mod") and nss and prep["mods"] and not notes and not any(a.get("mods") is not None for a in asks)
+        return {"log": log, "prep": prep, "qe": prep["question_en"]}
+
+    def resolve(s):
+        log = list(s["log"])
+        name_start, nss, asks, scoped, notes = resolve_v2(s["prep"], N, log, s.get("ui_mod"))
+        return {"log": log, "name_start": name_start, "nss": nss, "asks": asks, "scoped": scoped, "notes": notes}
+
+    def ask_back(s):
+        r = {"question": s["question"], "ask": qa_min.ask_message(s["question"], s["asks"], N), "log": s["log"]}
+        print(json.dumps(r, ensure_ascii=False, indent=1), flush=True)
+        return {"result": r}
+
+    def entry(s):
+        log, prep, qe, nss, name_start = list(s["log"]), s["prep"], s["qe"], s["nss"], s["name_start"]
+        scoped, notes = s["scoped"], s["notes"]
+        # 질문 속 모드가 확실하고 이름이 모두 그 모드 안에서 찾아졌으면 벡터 입구를 그 모드로 좁힌다
+        sure = (MOD_SCOPE and (MOD_SCOPE != "llm" or prep.get("scope") == "single_mod") and nss and prep["mods"]
+                and not notes
                 and all(ns_of(n) in nss for n in name_start if short(n).startswith(("item:", "block:"))))
         if sure:
             log.append(f"mod scope: 벡터 입구를 {sorted(nss)} + 바닐라·퀘스트·팩 가이드로 좁힘")
         hits, vec_start = chunks.search(model, qe, nss if (scoped or sure) else None, shared=bool(sure) and not scoped)
-        if K_BM25:   # 단어 일치 입구 (시험): 질문 영어 + 뽑은 이름
+        if K_BM25:   # 단어 일치 입구 (시험)
             bh, bn = chunks.bm25(" ".join([qe] + prep["names"]), K_BM25)
-            log.append(f"entry(bm25): {[(short(c), s) for c, s in bh]}")
+            log.append(f"entry(bm25): {[(short(c), sc) for c, sc in bh]}")
             vec_start += [n for n in bn if n not in vec_start]
-        if FB_PIVOTS:   # 데이터 다리: 벡터 입구 상위 아이템 -> 그 태그·속성·설정 -> 같은 것을 가진 다른 아이템 (허브 규칙)
+        if FB_PIVOTS:   # 데이터 다리 (시험)
             vec_start += [n for n in feedback(hits, chunks, qv_of(model, qe), log) if n not in vec_start]
-        if nss and K_MOD and not scoped and not sure:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
+        if nss and K_MOD and not scoped and not sure:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개
             mh, mn = chunks.search(model, qe, nss, k=K_MOD, theta=THETA_MOD)
-            log.append(f"entry(mod vector): {[(short(c), s) for c, s in mh]}")
+            log.append(f"entry(mod vector): {[(short(c), sc) for c, sc in mh]}")
             vec_start += [n for n in mn if n not in vec_start]
         log.append(f"entry(name): {[short(n) for n in name_start]}")
-        log.append(f"entry(vector): {[(short(c), s) for c, s in hits]}")
-        start = list(dict.fromkeys(name_start + vec_start))
+        log.append(f"entry(vector): {[(short(c), sc) for c, sc in hits]}")
         if prep["type"] == "list" and not name_start:
             log.append("list: 이름 입구가 없어 조회형으로 처리 (성질로 고르는 목록은 벡터+LLM)")
-        if prep["type"] == "list" and name_start and LIST_TOOL and not NO_ANSWER:
-            groups = recipe_results({k: {it["id"]: it for it in v} for k, v in list_path(name_start, [], model, log).items()}, log)
-            ans, kept = list_with_tools(llm, qe, groups, log)
-            r = {"question": q, "question_en": qe, "type": "list", "answer": ans, "log": log,
-                 "start_nodes": [short(n) for n in name_start],
-                 "stages": {"entry": [short(n) for n in start],
-                            "reached": [it["id"] for v in groups.values() for it in v.values()],
-                            "evidence": [it["id"] for v in kept.values() for it in v.values()]}}
-            print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
-            return r
-        if prep["type"] == "list" and name_start:
-            groups = list_path(name_start or vec_start, prep.get("filter") or [], model, log)
-            r = {"question": q, "question_en": qe, "type": "list", "answer": format_list(groups),
-                 "list": groups, "start_nodes": [short(n) for n in (name_start or vec_start)], "log": log,
-                 "stages": {"entry": [short(n) for n in start],
-                            "reached": [it["id"] for v in groups.values() for it in v],
-                            "evidence": [it["id"] for v in groups.values() for it in v]}}
-            print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
-            return r
-        qv = model.encode([qe], normalize_embeddings=True, prompt_name="query")[0]
-        if VECTOR_ONLY:   # 기준선 (2026-10-23 사용자 요청, 한 번만): 질문 벡터 상위 K 개 청크가 곧 근거. 이름·따라가기·코드 없음
-            vh, _ = chunks.search(model, qe, k=VECTOR_ONLY, theta=-1)
-            ev = {c: chunks.by_id[c] for c, _ in vh}
-            nodes = [short(n) for c in ev.values() for n in c["node_ids"]]
-            stages = {"entry": nodes, "reached": nodes, "evidence": nodes,
-                      "evidence_chunks": [{"id": short(k), "nodes": [short(n) for n in c["node_ids"]],
-                                           "tokens": n_tokens(c["text"]), "merged": False} for k, c in ev.items()]}
-            return {"question": q, "question_en": qe, "stages": stages, "log": log + ["vector only"], "paths": []}
-        # 벡터 입구는 상위 VEC_WALK 개에서만 따라간다 (나머지는 입구·근거로만)
-        vec_walk = list(dict.fromkeys(n for cid, sc in hits[:VEC_WALK] if sc >= THETA_FIND
-                                      for n in chunks.by_id[cid]["node_ids"]))
-        reached, paths = walk(start, name_start + vec_walk, nss, qv, chunks, log)
-        if SIB_MAX:
-            seeds = set(name_start) | set(vec_walk) | set(walk.how_of)
-            reached = config_siblings(reached, walk.hop_of, log, seeds)
-        collected = {}
-        drop = set()
-        if EV_MAX_VEC:   # 순위가 낮은 벡터 입구는 근거에서 뺀다 (따라가기로도 도착했으면 남김)
-            drop = {n for n in vec_start[EV_MAX_VEC:] if n not in name_start and n not in walk.how_of}
-        slugs = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in prep["names"]]
-        for n in reached:
-            if n in drop:
-                continue
-            if n in walk.terminal and n not in start and not any(sl and sl in short(n).lower() for sl in slugs):
-                continue
-            if EV_SKIP_RECIPE_ITEMS and walk.how_of.get(n, "").endswith("-[slots]-ingredients-"):
-                continue
-            c = chunks.by_node.get(n)
-            if c:
-                collected[c["chunk_id"]] = c
-        collected.update(code_chunks([n for n in reached if short(n).startswith(("class:", "method:"))]))
-        # 진단용: 근거 노드마다 입구에서 몇 걸음, 지나온 다리 중 가장 큰 이웃 수, 출발 입구와 그 점수
-        entry_score = {n: "name" for n in name_start}
-        for cid, sc in hits:
-            for n in chunks.by_id[cid]["node_ids"]:
-                entry_score.setdefault(n, sc)
+        return {"log": log, "hits": hits, "vec_start": vec_start, "start": list(dict.fromkeys(name_start + vec_start))}
 
-        def trace(n):
-            deg, cur, steps = 0, n, 0
-            while cur in walk.via_of and steps < 10:
-                cur, d = walk.via_of[cur]
-                deg, steps = max(deg, d), steps + 1
-            return {"hop": walk.hop_of.get(n, 0), "max_bridge": deg, "root": short(cur),
-                    "root_score": entry_score.get(cur, "other")}
+    def list_tools(s):
+        log = list(s["log"])
+        groups = recipe_results({k: {it["id"]: it for it in v}
+                                 for k, v in list_path(s["name_start"], [], model, log).items()}, log)
+        ans, kept = list_with_tools(llm, s["qe"], groups, log)
+        r = {"question": s["question"], "question_en": s["qe"], "type": "list", "answer": ans, "log": log,
+             "start_nodes": [short(n) for n in s["name_start"]],
+             "stages": {"entry": [short(n) for n in s["start"]],
+                        "reached": [it["id"] for v in groups.values() for it in v.values()],
+                        "evidence": [it["id"] for v in kept.values() for it in v.values()]}}
+        print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
+        return {"result": r}
 
-        def path_score(n):
-            """길 점수 = 출발 입구 점수 × 걸음마다 HOP_DECAY × 허브 감점 (다리 이웃 수가 HUB_CAP 를 넘으면 HUB_CAP/이웃 수).
-            이름 입구 1.0, 벡터 입구는 그 유사도, 그 밖의 입구(모드 안·BM25 등)는 THETA_FIND"""
-            m = trace(n)
-            base = 1.0 if m["root_score"] == "name" else (m["root_score"] if isinstance(m["root_score"], float)
-                                                         else THETA_FIND)
-            hub = min(1.0, HUB_CAP / m["max_bridge"]) if m["max_bridge"] else 1.0
-            return base * (EV_HOP_DECAY ** m["hop"]) * hub
+    def list_code(s):   # 채점용 (답변 LLM 없이): 코드가 나열
+        log = list(s["log"])
+        groups = list_path(s["name_start"], s["prep"].get("filter") or [], model, log)
+        r = {"question": s["question"], "question_en": s["qe"], "type": "list", "answer": format_list(groups),
+             "list": groups, "start_nodes": [short(n) for n in s["name_start"]], "log": log,
+             "stages": {"entry": [short(n) for n in s["start"]],
+                        "reached": [it["id"] for v in groups.values() for it in v],
+                        "evidence": [it["id"] for v in groups.values() for it in v]}}
+        return {"result": r}
 
-        # 근거 순서와 상한 (retrieval_config.yaml evidence)
-        #   walk: 입구 청크 -> 따라간 순서.  sim: 이름 입구 청크·코드 청크 -> 나머지(벡터 입구 + 따라간 것)를 질문 유사도 순
-        first = [chunks.by_node[n]["chunk_id"] for n in start if n in chunks.by_node and n not in drop]
-        if EV_ORDER == "path":
-            # 코드 청크는 이름 입구 뒤에 (점수 없음), 나머지는 청크 안 노드의 가장 높은 길 점수 순
-            head = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
-            head += [k for k, c in collected.items() if c.get("kind") == "code"]
-            rest = [k for k in dict.fromkeys(first + list(collected)) if k not in head]
-            score = {k: max(path_score(n) for n in (chunks.by_id.get(k) or collected[k])["node_ids"]) for k in rest}
-            order = list(dict.fromkeys(head + sorted(rest, key=lambda k: -score[k])))
-        elif EV_ORDER == "hop_sim":
-            # 이름 입구·따라가기 시작한 벡터 입구·코드 -> 걸음 수 순 (나머지 벡터 입구는 1걸음과 같이), 같은 걸음 안에서는 질문 유사도 순
-            hop_of = walk.hop_of
-            vw = set(vec_walk)
-            head = [chunks.by_node[n]["chunk_id"] for n in name_start + vec_walk if n in chunks.by_node]
-            head += [k for k, c in collected.items() if c.get("kind") == "code"]
-            rest = [k for k in dict.fromkeys(first + list(collected)) if k not in head]
-            node_hop = {}
-            for k in rest:
-                c = chunks.by_id.get(k) or collected.get(k)
-                hs = [max(hop_of.get(n, 1), 1) for n in c["node_ids"] if n not in vw] or [1]
-                node_hop[k] = min(hs)
-            sim = {k: chunks.chunk_sim(k, qv) for k in rest}
-            order = list(dict.fromkeys(head + sorted(rest, key=lambda k: (node_hop[k], -sim[k]))))
-        elif EV_ORDER == "sim":
-            head = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
-            head += [k for k, c in collected.items() if c.get("kind") == "code"]
-            rest = [k for k in dict.fromkeys(first + list(collected)) if k not in head]
-            sim = {k: chunks.chunk_sim(k, qv) for k in rest}
-            order = list(dict.fromkeys(head + sorted(rest, key=lambda k: -sim[k])))
-        else:
-            order = list(dict.fromkeys(first + list(collected)))
-        # 도착한 클래스·메서드 코드는 이름 입구 바로 뒤에 둔다 (맨 뒤에 붙으면 근거 상한에서 잘려 코드 도구가 안 불림)
-        code_k = [k for k, c in collected.items() if c.get("kind") == "code"][:CODE_FIRST]
-        if code_k:
-            name_k = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
-            order = list(dict.fromkeys([k for k in order if k in name_k] + code_k + order))
-        pool = {**{k: chunks.by_id[k] for k in order if k in chunks.by_id}, **collected}
-        order = merge_same_kind(order, pool, walk.hop_of, log, slugs)
-        if CHUNK_TOKENS:
-            big = [k for k in order if n_tokens(pool[k]["text"]) > CHUNK_TOKENS]
-            if big:
-                log.append(f"big chunk: {CHUNK_TOKENS} 토큰 넘는 청크 {len(big)}개 뺌 {[short(k) for k in big][:5]}")
-                order = [k for k in order if k not in big]
-        order, total = order[:MAX_CHUNKS], 0
-        if EV_TOKENS:   # 토큰 상한: 넘치는 청크부터 뺀다 (첫 청크는 항상 넣음)
-            keep_k = []
-            for k in order:
-                t = n_tokens(pool[k]["text"])
-                if keep_k and total + t > EV_TOKENS:
-                    continue
-                keep_k.append(k)
-                total += t
-            order = keep_k
-        collected = {k: pool[k] for k in order if k in pool}
-        log.append(f"walk: 노드 {len(reached)}개, 근거 {len(collected)}개")
-        path_meta = {short(n): trace(n) for c in collected.values() for n in c["node_ids"]}
-        stages = {"entry": [short(n) for n in start], "reached": [short(n) for n in reached],
-                  "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]}),
-                  # 근거 청크 순서대로 (채점: 정답 청크 비율, 첫 정답 순위, 토큰)
+    def vector_only(s):   # 기준선: 질문 벡터 상위 K 개 청크가 곧 근거
+        vh, _ = chunks.search(model, s["qe"], k=VECTOR_ONLY, theta=-1)
+        ev = {c: chunks.by_id[c] for c, _ in vh}
+        nodes = [short(n) for c in ev.values() for n in c["node_ids"]]
+        stages = {"entry": nodes, "reached": nodes, "evidence": nodes,
                   "evidence_chunks": [{"id": short(k), "nodes": [short(n) for n in c["node_ids"]],
-                                       "tokens": n_tokens(c["text"]), "merged": bool(c.get("merged"))}
-                                      for k, c in collected.items()],
-                  "path_meta": path_meta}
+                                       "tokens": n_tokens(c["text"]), "merged": False} for k, c in ev.items()]}
+        return {"result": {"question": s["question"], "question_en": s["qe"], "stages": stages,
+                           "log": s["log"] + ["vector only"], "paths": []}}
+
+    def walk_node(s):
+        log = list(s["log"])
+        qv = model.encode([s["qe"]], normalize_embeddings=True, prompt_name="query")[0]
+        # 벡터 입구는 상위 VEC_WALK 개에서만 따라간다 (나머지는 입구·근거로만)
+        vec_walk = list(dict.fromkeys(n for cid, sc in s["hits"][:VEC_WALK] if sc >= THETA_FIND
+                                      for n in chunks.by_id[cid]["node_ids"]))
+        reached, paths = walk(s["start"], s["name_start"] + vec_walk, s["nss"], qv, chunks, log)
+        if SIB_MAX:
+            seeds = set(s["name_start"]) | set(vec_walk) | set(walk.how_of)
+            reached = config_siblings(reached, walk.hop_of, log, seeds)
+        return {"log": log, "qv": qv, "vec_walk": vec_walk, "reached": reached, "paths": paths}
+
+    def evidence(s):
+        log = list(s["log"])
+        collected, stages = select_evidence(s, chunks, log)
+        log.append(f"walk: 노드 {len(s['reached'])}개, 근거 {len(collected)}개")
+        out = {"log": log, "collected": collected, "stages": stages}
         if NO_ANSWER:   # 단계별 채점용: 답변·코드 도구 LLM 을 부르지 않는다
-            return {"question": q, "question_en": qe, "stages": stages, "log": log, "paths": paths}
-        explore_code(llm, qe, collected, log)
-        ans, usage = qa_min.answer(llm, "\n".join([qe] + notes), collected)
-        r = {"question": q, "question_en": qe, "answer": ans.get("answer"),
+            out["result"] = {"question": s["question"], "question_en": s["qe"], "stages": stages, "log": log,
+                             "paths": s["paths"]}
+        return out
+
+    def code(s):
+        log, collected = list(s["log"]), dict(s["collected"])
+        explore_code(llm, s["qe"], collected, log)
+        return {"log": log, "collected": collected}
+
+    def answer(s):
+        ans, usage = qa_min.answer(llm, "\n".join([s["qe"]] + s["notes"]), s["collected"])
+        r = {"question": s["question"], "question_en": s["qe"], "answer": ans.get("answer"),
              "evidence_ids": [short(i) for i in ans.get("evidence_ids", [])],
              "common_knowledge_used": ans.get("common_knowledge_used", []),
-             "start_nodes": [short(n) for n in start], "paths": paths[:200], "log": log, "stages": stages}
+             "start_nodes": [short(n) for n in s["start"]], "paths": s["paths"][:200], "log": s["log"],
+             "stages": dict(s["stages"])}
         r["stages"]["answer"] = r["evidence_ids"]
+        r["collected"] = {short(k): {"text": c["text"], "node_ids": [short(n) for n in c["node_ids"]], "kind": c.get("kind")}
+                          for k, c in s["collected"].items()}
         print(json.dumps({k: r[k] for k in ("question", "answer", "evidence_ids")}, ensure_ascii=False, indent=1),
               flush=True)
-        return r
+        return {"result": r}
+
+    def after_entry(s):
+        if s["prep"]["type"] == "list" and s["name_start"]:
+            return "list_tools" if (LIST_TOOL and not NO_ANSWER) else "list_code"
+        return "vector_only" if VECTOR_ONLY else "walk"
+
+    g = StateGraph(QAState)
+    for name, fn in [("prepare", prepare), ("resolve", resolve), ("ask_back", ask_back), ("entry", entry),
+                     ("list_tools", list_tools), ("list_code", list_code), ("vector_only", vector_only),
+                     ("walk", walk_node), ("evidence", evidence), ("code", code), ("answer", answer)]:
+        g.add_node(name, fn)
+    g.set_entry_point("prepare")
+    g.add_edge("prepare", "resolve")
+    g.add_conditional_edges("resolve", lambda s: "ask_back" if s["asks"] else "entry", ["ask_back", "entry"])
+    g.add_conditional_edges("entry", after_entry, ["list_tools", "list_code", "vector_only", "walk"])
+    g.add_edge("walk", "evidence")
+    g.add_conditional_edges("evidence", lambda s: END if NO_ANSWER else "code", ["code", END])
+    g.add_edge("code", "answer")
+    for n in ("ask_back", "list_tools", "list_code", "vector_only", "answer"):
+        g.add_edge(n, END)
+    return g.compile()
+
+
+_GRAPHS = {}
+
+
+def _ask(q, chunks, llm, model, N, ui_mod=None):
+    key = (id(chunks), id(llm), id(model), id(N))
+    if key not in _GRAPHS:
+        _GRAPHS[key] = build_graph(chunks, llm, model, N)
+    return _GRAPHS[key].invoke({"question": q, "ui_mod": ui_mod})["result"]
+
+
+def select_evidence(s, chunks, log):
+    """도착한 노드 -> 답변 LLM 에 넣을 근거 청크 (순서·합치기·상한). evidence 노드가 부른다"""
+    prep, start, name_start, vec_start = s["prep"], s["start"], s["name_start"], s["vec_start"]
+    reached, hits, qv, vec_walk = s["reached"], s["hits"], s["qv"], s["vec_walk"]
+    collected = {}
+    drop = set()
+    if EV_MAX_VEC:   # 순위가 낮은 벡터 입구는 근거에서 뺀다 (따라가기로도 도착했으면 남김)
+        drop = {n for n in vec_start[EV_MAX_VEC:] if n not in name_start and n not in walk.how_of}
+    slugs = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in prep["names"]]
+    for n in reached:
+        if n in drop:
+            continue
+        if n in walk.terminal and n not in start and not any(sl and sl in short(n).lower() for sl in slugs):
+            continue
+        if EV_SKIP_RECIPE_ITEMS and walk.how_of.get(n, "").endswith("-[slots]-ingredients-"):
+            continue
+        c = chunks.by_node.get(n)
+        if c:
+            collected[c["chunk_id"]] = c
+    collected.update(code_chunks([n for n in reached if short(n).startswith(("class:", "method:"))]))
+    # 진단용: 근거 노드마다 입구에서 몇 걸음, 지나온 다리 중 가장 큰 이웃 수, 출발 입구와 그 점수
+    entry_score = {n: "name" for n in name_start}
+    for cid, sc in hits:
+        for n in chunks.by_id[cid]["node_ids"]:
+            entry_score.setdefault(n, sc)
+
+    def trace(n):
+        deg, cur, steps = 0, n, 0
+        while cur in walk.via_of and steps < 10:
+            cur, d = walk.via_of[cur]
+            deg, steps = max(deg, d), steps + 1
+        return {"hop": walk.hop_of.get(n, 0), "max_bridge": deg, "root": short(cur),
+                "root_score": entry_score.get(cur, "other")}
+
+    def path_score(n):
+        """길 점수 = 출발 입구 점수 × 걸음마다 HOP_DECAY × 허브 감점 (시험용 order=path)"""
+        m = trace(n)
+        base = 1.0 if m["root_score"] == "name" else (m["root_score"] if isinstance(m["root_score"], float)
+                                                     else THETA_FIND)
+        hub = min(1.0, HUB_CAP / m["max_bridge"]) if m["max_bridge"] else 1.0
+        return base * (EV_HOP_DECAY ** m["hop"]) * hub
+
+    # 근거 순서와 상한 (retrieval_config.yaml evidence). walk(쓰는 값): 입구 청크 -> 따라간 순서
+    first = [chunks.by_node[n]["chunk_id"] for n in start if n in chunks.by_node and n not in drop]
+    if EV_ORDER == "path":
+        head = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
+        head += [k for k, c in collected.items() if c.get("kind") == "code"]
+        rest = [k for k in dict.fromkeys(first + list(collected)) if k not in head]
+        score = {k: max(path_score(n) for n in (chunks.by_id.get(k) or collected[k])["node_ids"]) for k in rest}
+        order = list(dict.fromkeys(head + sorted(rest, key=lambda k: -score[k])))
+    elif EV_ORDER == "hop_sim":
+        hop_of, vw = walk.hop_of, set(vec_walk)
+        head = [chunks.by_node[n]["chunk_id"] for n in name_start + vec_walk if n in chunks.by_node]
+        head += [k for k, c in collected.items() if c.get("kind") == "code"]
+        rest = [k for k in dict.fromkeys(first + list(collected)) if k not in head]
+        node_hop = {}
+        for k in rest:
+            c = chunks.by_id.get(k) or collected.get(k)
+            hs = [max(hop_of.get(n, 1), 1) for n in c["node_ids"] if n not in vw] or [1]
+            node_hop[k] = min(hs)
+        sim = {k: chunks.chunk_sim(k, qv) for k in rest}
+        order = list(dict.fromkeys(head + sorted(rest, key=lambda k: (node_hop[k], -sim[k]))))
+    elif EV_ORDER == "sim":
+        head = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
+        head += [k for k, c in collected.items() if c.get("kind") == "code"]
+        rest = [k for k in dict.fromkeys(first + list(collected)) if k not in head]
+        sim = {k: chunks.chunk_sim(k, qv) for k in rest}
+        order = list(dict.fromkeys(head + sorted(rest, key=lambda k: -sim[k])))
+    else:
+        order = list(dict.fromkeys(first + list(collected)))
+    # 도착한 클래스·메서드 코드는 이름 입구 바로 뒤에 둔다 (맨 뒤에 붙으면 근거 상한에서 잘려 코드 도구가 안 불림)
+    code_k = [k for k, c in collected.items() if c.get("kind") == "code"][:CODE_FIRST]
+    if code_k:
+        name_k = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
+        order = list(dict.fromkeys([k for k in order if k in name_k] + code_k + order))
+    pool = {**{k: chunks.by_id[k] for k in order if k in chunks.by_id}, **collected}
+    order = merge_same_kind(order, pool, walk.hop_of, log, slugs)
+    if CHUNK_TOKENS:
+        big = [k for k in order if n_tokens(pool[k]["text"]) > CHUNK_TOKENS]
+        if big:
+            log.append(f"big chunk: {CHUNK_TOKENS} 토큰 넘는 청크 {len(big)}개 뺌 {[short(k) for k in big][:5]}")
+            order = [k for k in order if k not in big]
+    order, total = order[:MAX_CHUNKS], 0
+    if EV_TOKENS:   # 토큰 상한 (시험): 넘치는 청크부터 뺀다 (첫 청크는 항상 넣음)
+        keep_k = []
+        for k in order:
+            t = n_tokens(pool[k]["text"])
+            if keep_k and total + t > EV_TOKENS:
+                continue
+            keep_k.append(k)
+            total += t
+        order = keep_k
+    collected = {k: pool[k] for k in order if k in pool}
+    path_meta = {short(n): trace(n) for c in collected.values() for n in c["node_ids"]}
+    stages = {"entry": [short(n) for n in start], "reached": [short(n) for n in reached],
+              "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]}),
+              # 근거 청크 순서대로 (채점: 정답 청크 비율, 첫 정답 순위, 토큰)
+              "evidence_chunks": [{"id": short(k), "nodes": [short(n) for n in c["node_ids"]],
+                                   "tokens": n_tokens(c["text"]), "merged": bool(c.get("merged"))}
+                                  for k, c in collected.items()],
+              "path_meta": path_meta}
+    return collected, stages
 
 
 if __name__ == "__main__":
