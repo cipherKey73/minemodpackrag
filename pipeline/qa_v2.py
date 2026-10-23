@@ -120,7 +120,7 @@ def walk(start, namespaces):
                    "RETURN a.node_id AS a, type(r) AS rel, startNode(r) = a AS out, b.node_id AS b, "
                    "b:JeiSlotList AS slot, c.node_id AS c, type(r2) AS rel2 "
                    # 한도가 차기 전에 레시피 입출력이 먼저 들어오게
-                   "ORDER BY CASE WHEN b:JeiSlotList THEN 0 ELSE 1 END LIMIT 20000",
+                   "ORDER BY slot DESC LIMIT 20000",
                    ids=frontier, types=FOLLOW + ["ingredients"], slot=SLOT_RELS, fwd_only=FORWARD_ONLY)
         nxt = []
         for r in rows:
