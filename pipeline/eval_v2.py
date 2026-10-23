@@ -101,7 +101,10 @@ def score(gold, chunks, llm, model, N, mode):
         except Exception as e:
             rows.append({"id": g["id"], "error": f"{type(e).__name__}: {e}"})
             continue
-        row = {"id": g["id"], "asked": "ask" in r, "timing": r.get("timing"), "log": r.get("log")}
+        row = {"id": g["id"], "q": g["q"], "asked": "ask" in r, "timing": r.get("timing"), "log": r.get("log")}
+        if not qa_v2.NO_ANSWER:   # 답변을 눈으로 확인할 수 있게 원문 저장
+            row["answer_text"] = r.get("answer") or r.get("ask")
+            row["cited"] = r.get("evidence_ids")
         if r.get("paths") is not None:
             row["noise"] = noise(r["paths"], g["nodes"])
         pm = (r.get("stages") or {}).get("path_meta")

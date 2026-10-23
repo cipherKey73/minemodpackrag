@@ -561,8 +561,9 @@ def explore_code(llm, question, collected, log):
     tool = json.loads(json.dumps(qa_min.TOOL))
     from concurrent.futures import ThreadPoolExecutor
     for _ in range(qa_min.MAX_TOOL_CALLS):
+        # gpt-6-luna 는 chat/completions 에서 함수 도구를 쓰려면 reasoning_effort 가 none 이어야 한다 (GMS 400 오류)
         resp = llm.chat.completions.create(model=qa_min.MODEL, messages=msgs, tools=[tool],
-                                           parallel_tool_calls=True)
+                                           parallel_tool_calls=True, reasoning_effort="none")
         m = resp.choices[0].message
         if not m.tool_calls:
             log.append(f"code: LLM 종료 ({(m.content or '').strip()[:80]})")
