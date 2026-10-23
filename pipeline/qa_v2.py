@@ -1015,7 +1015,8 @@ def cached_prep(llm, q):
 
 
 LLM_STATS = {"calls": 0, "seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
-SERIAL_TOOLS = "--serial-tools" in sys.argv   # 속도 비교용 (병렬 도구 호출 전 방식)
+SERIAL_TOOLS = "--serial-tools" in sys.argv
+VECTOR_ONLY = int(sys.argv[sys.argv.index("--vector-only") + 1]) if "--vector-only" in sys.argv else 0   # 속도 비교용 (병렬 도구 호출 전 방식)
 
 
 def ask(q, chunks, llm, model, N, ui_mod=None):
@@ -1072,6 +1073,14 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
             return r
         qv = model.encode([qe], normalize_embeddings=True, prompt_name="query")[0]
+        if VECTOR_ONLY:   # 기준선 (2026-10-23 사용자 요청, 한 번만): 질문 벡터 상위 K 개 청크가 곧 근거. 이름·따라가기·코드 없음
+            vh, _ = chunks.search(model, qe, k=VECTOR_ONLY, theta=-1)
+            ev = {c: chunks.by_id[c] for c, _ in vh}
+            nodes = [short(n) for c in ev.values() for n in c["node_ids"]]
+            stages = {"entry": nodes, "reached": nodes, "evidence": nodes,
+                      "evidence_chunks": [{"id": short(k), "nodes": [short(n) for n in c["node_ids"]],
+                                           "tokens": n_tokens(c["text"]), "merged": False} for k, c in ev.items()]}
+            return {"question": q, "question_en": qe, "stages": stages, "log": log + ["vector only"], "paths": []}
         # 벡터 입구는 상위 VEC_WALK 개에서만 따라간다 (나머지는 입구·근거로만)
         vec_walk = list(dict.fromkeys(n for cid, sc in hits[:VEC_WALK] if sc >= THETA_FIND
                                       for n in chunks.by_id[cid]["node_ids"]))
