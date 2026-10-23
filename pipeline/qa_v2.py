@@ -36,6 +36,8 @@ PFX = f"{PACK['pack_id']}@{PACK['pack_version']}|"
 SOURCES = Path(PACK["sources_dir"])
 EMBED_MODEL = "Qwen/Qwen3-Embedding-0.6B"
 CFG = yaml.safe_load(open(Path(__file__).with_name("retrieval_config.yaml"), encoding="utf-8"))
+for _sec, _vals in (CFG.pop("experiments", None) or {}).items():   # 시험용(꺼 둠) 구역을 같은 이름 구역에 합침
+    CFG.setdefault(_sec, {}).update(_vals)
 # 실험용 덮어쓰기: --set entry.k_find=30 (여러 번 가능). 파일은 그대로 두고 이번 실행만 바꾼다
 for _i, _a in enumerate(sys.argv):
     if _a == "--set":
@@ -67,7 +69,7 @@ FB = CFG.get("feedback", {})
 FB_PIVOTS, FB_RELS = FB.get("pivots", 0), FB.get("relations", [])
 MAX_HOPS, H_EDGE = CFG["walk"]["max_hops"], CFG["walk"]["h_edge"]
 MAX_NODES = CFG["walk"]["max_nodes"]       # 안전 상한 (허브 규칙이 먼저 거른다)
-MAX_CHUNKS = CFG["walk"]["max_chunks"]     # 답변 LLM 에 넣을 근거 청크 상한
+MAX_CHUNKS = CFG["evidence"]["max_chunks"]     # 답변 LLM 에 넣을 근거 청크 상한
 HUB_CAP, HUB_KEEP, HUB_FETCH = CFG["hub"]["hub_cap"], CFG["hub"]["hub_keep"], CFG["hub"]["hub_fetch"]
 EV = CFG.get("evidence", {})
 EV_ORDER, EV_TOKENS = EV.get("order", "walk"), EV.get("max_tokens", 0)

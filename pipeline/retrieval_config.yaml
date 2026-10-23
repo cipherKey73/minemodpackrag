@@ -1,47 +1,55 @@
-# 검색·따라가기 설정 (qa_v2.py 가 읽음). 값은 실험으로만 바꾼다.
+# 검색·따라가기 설정 (qa_v2.py 가 읽음). 값은 채점(python -m pipeline.eval_v2)으로만 바꾼다.
+# 위 구역 = 지금 쓰는 값 (채점 최고값, 2026-10-23). 아래 experiments = 시험했지만 효과가 없어 꺼 둔 것.
+# 결과 기록: docs/eval_changelog.md. 한 번만 바꿔 보려면: --set 구역.키=값 (예: --set entry.k_bm25=10)
+
+# ======================================== 쓰는 값 ========================================
 entry:
-  k_find: 30          # 벡터 입구 후보 수 (top_k 30. 2026-10-23 19문항 비교로 10 -> 30)
+  k_find: 30          # 벡터 입구 후보 수 (top_k 30)
   theta_find: 0.5     # 벡터 입구 최저 유사도
-  vec_walk: 3         # 벡터 입구 중 따라가기를 시작할 상위 개수 (나머지는 근거로만). 2026-10-23
-  k_mod: 5            # 모드를 말한 질문이면 그 모드(+애드온) 안 벡터 상위 k_mod 개를 입구에 더함 (0 = 끔)
+  vec_walk: 3         # 벡터 입구 중 따라가기를 시작할 상위 개수 (나머지는 입구·근거로만)
+  k_mod: 5            # 질문에 모드가 나오면 그 모드(+애드온) 안 벡터 상위 k_mod 개를 입구에 더함 (0 = 끔)
   theta_mod: 0.0      # 위 후보의 최저 유사도
-  k_bm25: 0           # 단어 일치(BM25) 상위 k_bm25 개를 입구에 더함 (0 = 끔, 시험). 질문 영어 + 뽑은 이름으로 찾음
-  vec_kinds: all      # 질문 벡터가 찾을 청크 종류 (all 또는 목록, 예: [GuideEntry, Quest, Chapter])
-  bm25_kinds: all     # BM25 가 찾을 청크 종류
-  mod_char: 0.9       # 모드 이름 글자 비교: 소문자·글자/숫자만 남겨 글자 유사도 (0 = 끔). 2026-10-23 사용자 결정
-  mod_scope: llm      # 질문 속 모드가 확실하면 벡터 입구를 그 모드(+애드온)+바닐라+퀘스트·팩 가이드로 좁힘. llm = 질문 준비 scope 와 코드 확인이 둘 다 맞을 때만 (2026-10-23 사용자 결정)
-  item_char: 0        # 아이템 이름 글자 비교 (0 = 끔): 정확 -> 정규화 -> 글자 유사도 이 값 이상 -> 이름 임베딩
-  item_min_len: 8     # 정규화 이름이 이보다 짧으면 글자 유사도는 안 씀 (정규화 정확 일치만)
+  mod_char: 0.9       # 모드 이름 글자 비교: 소문자·글자/숫자만 남겨 글자 유사도 (0 = 끔)
+  mod_scope: llm      # 질문 속 모드가 확실하면 벡터 입구를 그 모드(+애드온)+바닐라+퀘스트·팩 가이드로 좁힘.
+                      # llm = 질문 준비 scope 가 single_mod 이고 코드 확인도 맞을 때만 | true = 코드 확인만 | false
 walk:
-  max_hops: 2         # 관계 의미 끔일 때 걸음 수
-  h_edge: 3           # 관계 의미 켬일 때 걸음 수
-  max_nodes: 400      # 안전 상한 (허브 규칙이 먼저 걸러야 함)
-  edge_kinds: true    # 간선 두 종류 (pipeline/edge_kinds.yaml): terminal 간선으로 온 노드는 도착으로만 (2026-10-23 사용자 승인)
-  config_siblings: 10 # 도착한 설정 키와 같은 파일·같은 구역 키가 이 수 이하면 같이 가져옴 (0 = 끔). 2026-10-23 사용자 결정
-  max_chunks: 60      # 답변 LLM 에 넣을 근거 청크 상한
-# 허브 규칙 (2026-10-23 사용자 요청): 모든 방식(끔·상위 k·누적 p), 모든 노드 종류에 같은 규칙.
-# 한 노드에서 한 관계로 나가는 이웃이 hub_cap 개를 넘으면 질문과 가까운 hub_keep 개만 담는다.
-# (큰 태그, 많이 쓰이는 칸 목록, 흔한 재료의 레시피 등) 순위는 이웃 청크 벡터와 질문의 유사도, 벡터 없는 이웃은 뒤로.
+  max_hops: 2         # 걸음 수
+  max_nodes: 400      # 안전 상한 (허브 규칙이 먼저 거른다)
+  edge_kinds: true    # 간선 두 종류 (pipeline/edge_kinds.yaml): terminal 간선으로 온 노드는 도착으로만
+  config_siblings: 10 # 도착한 설정 키의 같은 구역 키, 데이터 파일의 같은 폴더 파일이 이 수 이하면 같이 (0 = 끔)
+# 허브 규칙: 한 노드에서 한 관계로 나가는 이웃이 hub_cap 개를 넘으면 질문과 가까운 hub_keep 개만 (모든 노드·모든 방식)
 hub:
   hub_cap: 50
   hub_keep: 10
-  hub_fetch: 3000     # 순위를 매기려고 DB 에서 가져올 이웃 최대 수 (넘으면 로그에 표시)
-edge:
-  pick: topk:5        # theta | topk:K | topp:P  (명령줄 --edge-pick 이 우선)
-  theta_edge: 0.4     # pick=theta 일 때
-  topp_t: 0.05        # pick=topp 일 때 softmax 온도
-# 근거 (답변 LLM 에 넣는 청크) 순서와 상한
+  hub_fetch: 3000     # 순위를 매기려고 DB 에서 가져올 이웃 최대 수. 레시피 수천 개가 같이 쓰는 칸 목록은 펼치지 않음
 evidence:
-  order: walk         # walk: 입구 -> 따라간 순서 | sim: 이름 입구·코드 -> 나머지를 질문 유사도 순
-  max_chunks: 60
-  max_tokens: 0       # 0 = 토큰 상한 없음
-  skip_recipe_items: true    # 레시피에서 칸 목록 너머로 도착한 재료·결과 아이템을 근거에서 뺌 (레시피 청크에 ID 가 이미 있음)
-  max_vec: 0          # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
-  merge: true         # 같은 종류 합치기 (시험): merge_from 걸음 이상 같은 종류는 대표 1개 + 이름 목록
+  max_chunks: 60          # 답변 LLM 에 넣을 근거 청크 상한
+  skip_recipe_items: true # 레시피에서 칸 목록 너머로 도착한 재료·결과 아이템은 근거에서 뺌 (도착으로는 침)
+  merge: true             # 같은 종류 합치기: merge_from 걸음 이상 같은 종류는 대표 1개 + "외 N개" 이름 목록
   merge_from: 2
-  hop_decay: 0.5      # order=path 일 때 걸음마다 곱하는 값
-  max_chunk_tokens: 4000  # 청크 하나가 이보다 크면 근거에서 뺌 (쪼개지 않은 큰 jar JSON 등. 정답 청크 최대는 약 1,700)
-# 데이터 다리 (시험, 기본 끔): 벡터 입구 상위 pivots 개 아이템이 가진 데이터 특징(아래 관계)을 같이 가진 다른 아이템을 입구에 더함. 허브 규칙 적용
-feedback:
-  pivots: 0
-  relations: ["values[]", "components.minecraft:attribute_modifiers.modifiers[].type", "references_config"]
+  max_chunk_tokens: 4000  # 청크 하나가 이보다 크면 근거에서 뺌 (쪼개지 않은 큰 jar JSON 등)
+  code_first: 8           # 도착한 클래스 코드 청크는 이름 입구 바로 뒤에 (최대 개수)
+
+# ======================================== 시험용 (꺼 둠) ========================================
+# 아래 값은 위 같은 이름의 구역에 합쳐서 읽는다. 지금 값은 모두 "꺼짐" 이다.
+experiments:
+  entry:
+    k_bm25: 0           # 단어 일치(BM25) 상위 k 개를 입구에 더함. 19문항 +1 / 숨긴 문항 -2
+    bm25_kinds: all     # BM25 가 찾을 청크 종류
+    vec_kinds: all      # 질문 벡터가 찾을 청크 종류. 자연어(가이드·퀘스트)만: 29 -> 22
+    item_char: 0        # 아이템 이름 정규화 + 글자 유사도. 변화 없음, 잡음 1
+    item_min_len: 8
+  walk:
+    h_edge: 3           # 관계 의미 켬(--edge-score)일 때 걸음 수
+  edge:                 # 관계 의미 점수 (--edge-score 또는 --edge-pick 일 때만). 끔 14 > topk5 10, topp 11
+    pick: topk:5        # theta | topk:K | topp:P
+    theta_edge: 0.4     # pick=theta 일 때
+    topp_t: 0.05        # pick=topp 일 때 softmax 온도
+  evidence:
+    order: walk         # walk(쓰는 값) | sim | hop_sim | path. 나머지 셋은 전부 정답 손실
+    hop_decay: 0.5      # order=path 일 때
+    max_tokens: 0       # 근거 토큰 상한 (0 = 없음). 값에 따라 들쭉날쭉
+    max_vec: 0          # 근거에 넣을 벡터 입구 수 (0 = 전부). 10: 29 -> 24
+  feedback:             # 데이터 다리: 벡터 입구 상위 아이템의 태그·속성·설정을 같이 가진 아이템을 입구에. 38 -> 35
+    pivots: 0
+    relations: ["values[]", "components.minecraft:attribute_modifiers.modifiers[].type", "references_config"]
