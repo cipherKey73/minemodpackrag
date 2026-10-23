@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from pipeline.graph_v2 import Graph, jar_json_plan, load_sources
 
 
-def build(pack):
+def build(pack, with_sources=True):
     g = Graph(pack)
     print("덤프...")
     g.load_dump()
@@ -23,7 +23,7 @@ def build(pack):
     g.load_quests()
     g.load_guides()
     g.load_jar_json()
-    if pack.get("sources_dir"):
+    if with_sources and pack.get("sources_dir"):
         print("소스...")
         load_sources(g, pack["sources_dir"])
     print("관계 표...")

@@ -154,7 +154,7 @@ def data_file_chunks(g, emit):
 def main():
     pack_path = Path(sys.argv[1])
     pack = yaml.safe_load(open(pack_path, encoding="utf-8"))
-    g = build(pack)
+    g = build(pack, with_sources=False)   # 코드는 청크·임베딩하지 않으므로 소스는 읽지 않는다
     lang = Lang(pack["dump_dir"])
     out = pack_path.parent / "build_v2" / "chunks.jsonl"
     counts = Counter()
