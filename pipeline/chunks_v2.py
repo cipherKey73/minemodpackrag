@@ -7,7 +7,7 @@
 | Item 또는 Block (짝 없음), Config | 원본 + "description" |
 | Mod, Recipe, Quest, Chapter | 원본 (KubeJS 로 제거된 레시피는 원본 필드 removed 를 맨 앞에) |
 | 색인층 레지스트리 (Fluid, Chemical, EntityType, Biome, Structure, Enchantment, MobEffect, Attribute, Dimension) | 원본 + "description" |
-| GuideEntry | 원문 (text 또는 json) 그대로 + 출처(mod_key/layer, path) |
+| GuideEntry | 가이드 구조 단위 (guide_pieces). 머리말 = 출처·경로·책·분류·제목 (가이드 원본 필드) |
 연결점 노드(Tag, RecipeType, JeiSlotList, ConfigFile, JeiCategory, Class 등)는 청크 없음. 코드·KubeJS 원문은 이번에 임베딩 안 함(결정대로).
 청크마다 hash = text 의 sha256 (임베딩 캐시 열쇠).
 
@@ -15,6 +15,7 @@
 """
 import bisect
 import hashlib
+import re
 import json
 import sys
 from collections import Counter
@@ -25,6 +26,10 @@ import yaml
 from pipeline.graph_v2 import _unjson, read
 from pipeline.load_v2 import build
 
+# 임베딩에서 빼는 종류 (사용자 결정 2026-10-23): 내용이 대부분 게임 내부 객체(fields)인 레지스트리 항목.
+# 청크는 만들어 근거로는 쓰고 벡터 입구에서만 빠진다 (embed=false). 그래프로는 그대로 닿는다
+NO_EMBED_KINDS = {"Fluid", "Chemical", "EntityType", "MobEffect", "Attribute"}
+GUIDE_MAX_CHARS = 6000   # 가이드 한 조각 상한 (약 1,500~2,000토큰). 넘으면 가이드 구조 단위로 나눈다
 INDEX_REGISTRY_LABELS = ["Fluid", "Chemical", "EntityType", "Biome", "Structure", "Enchantment", "MobEffect",
                          "Attribute", "Dimension"]
 PLAIN = ["Mod", "Recipe", "Quest", "Chapter"]
@@ -82,7 +87,7 @@ def chunks(g, lang, counts):
         counts[kind] += 1
         text = obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False)
         return {"chunk_id": cid, "node_ids": nids, "kind": kind, "text": text, "source": source,
-                "hash": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+                "embed": kind not in NO_EMBED_KINDS, "hash": hashlib.sha256(text.encode("utf-8")).hexdigest()}
 
     def with_desc(rec):
         d = lang.description(rec)
@@ -120,10 +125,76 @@ def chunks(g, lang, counts):
             yield emit(label, nid, [nid], with_desc(record(props)), "dump")
     for nid, props in by.get("GuideEntry", []):
         rec = record(props)
-        body = rec.get("text") if rec.get("text") is not None else json.dumps(rec.get("json"), ensure_ascii=False)
-        head = f"[{rec.get('mod_key') or rec.get('layer')}] {rec['path']}\n"
-        yield emit("GuideEntry", nid, [nid], head + body, rec.get("mod_key") or rec.get("layer"))
+        src = rec.get("mod_key") or rec.get("layer")
+        for i, (head, body) in enumerate(guide_pieces(rec, lang)):
+            yield emit("GuideEntry", nid if i == 0 else f"{nid}#{i}", [nid], f"[{src}] {rec['path']}\n{head}{body}", src)
     yield from data_file_chunks(g, emit)
+
+
+# ------------------------------------------------------------------ 가이드 구조 단위 청크 (사용자 결정 2026-10-23)
+# 단위: 가이드 파일 하나(항목·분류·책). 상한을 넘는 항목만 가이드 자체의 구조로 나눈다:
+#   Markdown·MDX -> 제목(#~###) 단위, Patchouli·Modonomicon·Modopedia -> pages[] 단위, 그래도 길면 빈 줄(문단) 단위.
+# 조각마다 머리말: 책(경로), 분류·제목 (원본 필드: frontmatter navigation.title/title/parent, JSON category/name)
+# lang 키만 적힌 값은 추출 때 같이 담은 lang 또는 덤프 lang_en_us 의 값으로 풀어 입력에만 쓴다
+def _resolve_lang(obj, lang, extra):
+    if isinstance(obj, str):
+        return extra.get(obj) or lang.entries.get(obj) or obj
+    if isinstance(obj, list):
+        return [_resolve_lang(x, lang, extra) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _resolve_lang(v, lang, extra) for k, v in obj.items()}
+    return obj
+
+
+def _frontmatter(text):
+    m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n?", text, re.S)
+    if not m:
+        return {}, text
+    try:
+        meta = yaml.safe_load(m.group(1)) or {}
+    except yaml.YAMLError:
+        meta = {}
+    return (meta if isinstance(meta, dict) else {}), text[m.end():]
+
+
+def _pack(parts, limit):
+    """구조 단위들을 순서대로 상한까지 묶는다. 한 단위가 상한보다 크면 문단(빈 줄)으로 나눈다"""
+    out, cur = [], ""
+    for p in parts:
+        units = [p] if len(p) <= limit else [x for x in re.split(r"\n\s*\n", p) if x.strip()]
+        for u in units:
+            if cur and len(cur) + len(u) > limit:
+                out.append(cur)
+                cur = ""
+            cur = u if not cur else cur + "\n\n" + u
+    if cur:
+        out.append(cur)
+    return out or [""]
+
+
+def guide_pieces(rec, lang):
+    """가이드 파일 하나 -> [(머리말, 본문)]"""
+    book = "/".join(rec["path"].split("/")[1:-1])
+    if rec.get("text") is not None:
+        text = rec["text"]
+        meta, body = _frontmatter(text)
+        nav = meta.get("navigation") if isinstance(meta.get("navigation"), dict) else {}
+        head = f"book: {book}\ntitle: {nav.get('title') or meta.get('title') or ''}\nparent: {nav.get('parent', '')}\n\n"
+        if len(text) <= GUIDE_MAX_CHARS:
+            return [(head, text)]
+        fm = text[:len(text) - len(body)]
+        sections = [x for x in re.split(r"(?m)^(?=#{1,3} )", body) if x.strip()]
+        return [(head, (fm if i == 0 else "") + p) for i, p in enumerate(_pack(sections, GUIDE_MAX_CHARS))]
+    js = _resolve_lang(rec.get("json"), lang, rec.get("lang") or {})
+    if not isinstance(js, dict):
+        return [(f"book: {book}\n\n", json.dumps(js, ensure_ascii=False))]
+    head = f"book: {book}\ncategory: {js.get('category', '')}\ntitle: {js.get('name') or js.get('title') or ''}\n\n"
+    whole = json.dumps(js, ensure_ascii=False)
+    if len(whole) <= GUIDE_MAX_CHARS or not isinstance(js.get("pages"), list):
+        return [(head, whole)]
+    rest = json.dumps({k: v for k, v in js.items() if k != "pages"}, ensure_ascii=False)
+    pages = [json.dumps(pg, ensure_ascii=False) for pg in js["pages"]]
+    return [(head, (rest + "\n" if i == 0 else "") + p) for i, p in enumerate(_pack(pages, GUIDE_MAX_CHARS))]
 
 
 def data_file_chunks(g, emit):

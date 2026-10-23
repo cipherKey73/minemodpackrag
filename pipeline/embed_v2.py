@@ -67,7 +67,7 @@ def main():
     todo, seen = [], set()
     for line in open(build / "chunks.jsonl", encoding="utf-8"):
         c = json.loads(line)
-        if c["hash"] not in have and c["hash"] not in seen:
+        if c.get("embed", True) and c["hash"] not in have and c["hash"] not in seen:
             seen.add(c["hash"])
             todo.append((c["hash"], c["text"]))
     print("캐시", len(hashes), "새로 계산", len(todo), flush=True)

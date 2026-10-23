@@ -70,12 +70,13 @@ class Chunks:
             c = json.loads(line)
             self.by_id[c["chunk_id"]] = c
             for n in c["node_ids"]:
-                self.by_node[n] = c
+                self.by_node.setdefault(n, c)   # 가이드처럼 조각이 여럿이면 첫 조각 (나머지는 벡터 입구로 들어옴)
         cache = BUILD / "emb_cache" / "qwen3-embedding-0.6b"
         hashes = json.load(open(cache / "hashes.json", encoding="utf-8"))
         V = np.load(cache / "vectors.npy")
         row = {h: i for i, h in enumerate(hashes)}
-        ids = [cid for cid, c in self.by_id.items() if c["kind"] in ENTRY_KINDS and c["hash"] in row]
+        ids = [cid for cid, c in self.by_id.items()
+               if c["kind"] in ENTRY_KINDS and c.get("embed", True) and c["hash"] in row]
         self.vec_ids = ids
         self.V = V[[row[self.by_id[c]["hash"]] for c in ids]]
         print(f"청크 {len(self.by_id):,}, 입구 벡터 {len(ids):,}")
