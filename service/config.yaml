@@ -1,0 +1,29 @@
+# 서비스 기능 설정. 값은 코드가 아니라 여기서 바꾼다.
+# 팩 정보(이름·버전·경로)는 data/pack.yaml 에서 읽는다. 여기에는 팩마다 같은 서비스 설정만 둔다.
+
+chroma:
+  dir: data/chroma               # 채점 스레드의 graph_entry 와 같은 폴더 (컬렉션만 다름)
+  item_collection: item_meta     # 항목(모드) 메타데이터, 항목당 1청크
+  doc_collection: documents      # 수집한 외부 문서 조각
+
+items:
+  kind: Mod                      # chunks.jsonl 에서 항목으로 쓸 청크 종류
+
+documents:
+  bundle_kinds: [GuideEntry, Quest]   # 문서 묶음 (jar 가이드, 팩 퀘스트). 설계의 "제공된 문서 묶음"
+  chunk_size: 1000               # 글자 수
+  chunk_overlap: 200
+
+collect:
+  max_queries: 4                 # 프롬프트 1 이 뽑을 검색어 수 상한 (항목 자체 이름은 따로 항상 포함)
+  candidates_per_query: 8        # 검색어마다 묶음에서 가져올 후보 수
+  own_docs: 2                    # 항목 자체를 다룬 문서: 선별 없이 항상 색인할 수
+  summary_chars: 300             # 프롬프트 2 에 보여 줄 후보 요약 길이
+
+retrieve:
+  top_k_docs: 6                  # 문서 컬렉션에서 가져올 근거 수 (Top-k)
+  use_graph: true                # 그래프 검색(채점 스레드의 LangGraph) 근거도 합칠지
+  max_graph_chunks: 30           # 그래프 근거 중 답변에 넣을 최대 수
+
+explore:
+  candidates: 20                 # 조건 탐색: 항목 컬렉션에서 가져올 후보 수

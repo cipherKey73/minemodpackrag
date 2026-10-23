@@ -3,6 +3,12 @@
 !/.gitignore
 !/.env.example
 !/requirements.txt
+!/app.py
+# RAG 서비스 (화면이 쓰는 수집·색인·LangGraph·탐색)
+!/service/
+/service/*
+!/service/*.py
+!/service/*.yaml
 !/guide_rag/
 
 /guide_rag/*
