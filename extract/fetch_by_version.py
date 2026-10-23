@@ -17,6 +17,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0")
@@ -61,54 +63,69 @@ def find_version_commit(dest, version):
     return start, end
 
 
-def main(csv_path, root, priority):
+def fetch_one(r, root):
+    """한 모드. 결과 줄(문자열)과 성공 시 폴더를 돌려준다. 받는 중에는 <폴더>.tmp 에 받고 끝나면 이름을 바꾼다"""
+    dest = root / r["mod_id"] / r["version"]
+    ref = r["tag"] or branch_of(r["version_basis"]) or "(default)"
+    if (dest / ".fetched.json").exists():
+        return f"exists {r['mod_key']}", dest
+    if dest.exists():
+        return f"SKIP folder exists without .fetched.json {r['mod_key']}", None
+    tmp = dest.parent / (dest.name + ".tmp")
+    if tmp.exists():
+        tmp.rename(dest.parent / (dest.name + f".stale{int(time.time())}"))
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    if r["tag"]:
+        res = git("clone", "--depth", "1", "--branch", r["tag"], r["repo"], str(tmp))
+        if res.returncode != 0:
+            return f"FAIL {r['mod_key']} {res.stderr.strip()[:200]}", None
+        commit = git("rev-parse", "HEAD", cwd=tmp).stdout.strip()
+        info = {"repo": r["repo"], "ref": r["tag"], "commit": commit, "method": "tag"}
+    else:
+        args = ["clone", "--filter=blob:none", "--no-checkout"]
+        if ref != "(default)":
+            args += ["--branch", ref]
+        res = git(*args, r["repo"], str(tmp))
+        if res.returncode != 0:
+            return f"FAIL {r['mod_key']} {res.stderr.strip()[:200]}", None
+        start, end = find_version_commit(tmp, r["version"])
+        if not end:
+            (tmp / ".no_version_match.json").write_text(json.dumps({"repo": r["repo"], "ref": ref}))
+            tmp.rename(dest)
+            return f"NO VERSION MATCH {r['mod_key']} {ref}", None
+        git("checkout", "-q", end, cwd=tmp)
+        info = {"repo": r["repo"], "ref": ref, "commit": end, "method": "gradle.properties version range end",
+                "range_start": start}
+    (tmp / ".fetched.json").write_text(json.dumps(info))
+    tmp.rename(dest)
+    return f"ok {r['mod_key']} {info['method']} {info['commit'][:10]}", dest
+
+
+def main(csv_path, root, priority, workers=6):
     rows = [r for r in csv.DictReader(open(csv_path, encoding="utf-8")) if r["repo"]]
     if priority:
         rows = [r for r in rows if r["priority"] == priority]
     root.mkdir(parents=True, exist_ok=True)
-    done = {}
+    key = lambda r: (r["repo"].lower(), r["tag"] or branch_of(r["version_basis"]) or "(default)", r["version"])
+    first, rest = {}, []
     for r in rows:
+        (rest.append(r) if key(r) in first else first.setdefault(key(r), r))
+    done = {}
+    with ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(fetch_one, r, root): k for k, r in first.items()}
+        for f in as_completed(futs):
+            line, dest = f.result()
+            print(line, flush=True)
+            if dest:
+                done[futs[f]] = dest
+    for r in rest:  # 같은 저장소·ref 를 쓰는 모드는 받은 폴더를 가리킨다
         dest = root / r["mod_id"] / r["version"]
-        ref = r["tag"] or branch_of(r["version_basis"]) or "(default)"
-        key = (r["repo"].lower(), ref, r["version"])
-        if (dest / ".fetched.json").exists():
-            print("exists", r["mod_key"])
-            continue
-        if key in done:
+        src = done.get(key(r))
+        if src and not (dest / ".fetched.json").exists():
             dest.mkdir(parents=True, exist_ok=True)
-            info = dict(json.loads((done[key] / ".fetched.json").read_text()), shared_with=str(done[key]))
+            info = dict(json.loads((src / ".fetched.json").read_text()), shared_with=str(src))
             (dest / ".fetched.json").write_text(json.dumps(info))
-            print("shared", r["mod_key"], "->", done[key])
-            continue
-        if dest.exists():
-            print("SKIP folder exists without .fetched.json", r["mod_key"])
-            continue
-        if r["tag"]:
-            res = git("clone", "--depth", "1", "--branch", r["tag"], r["repo"], str(dest))
-            if res.returncode != 0:
-                print("FAIL", r["mod_key"], res.stderr.strip()[:200])
-                continue
-            commit = git("rev-parse", "HEAD", cwd=dest).stdout.strip()
-            info = {"repo": r["repo"], "ref": r["tag"], "commit": commit, "method": "tag"}
-        else:
-            args = ["clone", "--filter=blob:none", "--no-checkout"]
-            if ref != "(default)":
-                args += ["--branch", ref]
-            res = git(*args, r["repo"], str(dest))
-            if res.returncode != 0:
-                print("FAIL", r["mod_key"], res.stderr.strip()[:200])
-                continue
-            start, end = find_version_commit(dest, r["version"])
-            if not end:
-                (dest / ".no_version_match.json").write_text(json.dumps({"repo": r["repo"], "ref": ref}))
-                print("NO VERSION MATCH", r["mod_key"], ref)
-                continue
-            git("checkout", "-q", end, cwd=dest)
-            info = {"repo": r["repo"], "ref": ref, "commit": end, "method": "gradle.properties version range end",
-                    "range_start": start}
-        (dest / ".fetched.json").write_text(json.dumps(info))
-        done[key] = dest
-        print("ok", r["mod_key"], info["method"], info["commit"][:10])
+            print("shared", r["mod_key"], "->", src, flush=True)
 
 
 if __name__ == "__main__":
