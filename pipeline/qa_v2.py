@@ -265,19 +265,33 @@ def main():
     for k in list(N.mods):
         if k.startswith(PFX):
             v = N.mods.pop(k)
-            N.mods.setdefault(k[len(PFX) + len("mod:"):], []).extend(v)
+            short_k = k[len(PFX) + len("mod:"):]
+            N.mods.setdefault(short_k, []).extend(v)
+            N.mod_display.setdefault(short_k, N.mod_display.pop(k, short_k))
     qa_min.code_availability = source_status
     results = []
     for q in qs:
+        try:
+            results.append(ask(q, chunks, llm, model, N))
+        except Exception as e:   # 한 질문 실패가 나머지를 막지 않게
+            results.append({"question": q, "error": f"{type(e).__name__}: {e}"})
+            print("ERROR", q, e, flush=True)
+    out = BUILD / "qa_v2_results.json"
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("->", out)
+
+
+def ask(q, chunks, llm, model, N):
+    if True:
         log = []
         prep, _ = prepare(llm, qa_min.MODEL, q)
         log.append(f"prep: {json.dumps(prep, ensure_ascii=False)}")
         name_start, nss, asks = qa_min.resolve(prep, N, None, log)
         nss = {short(m).removeprefix("mod:") for m in nss}
         if asks:
-            results.append({"question": q, "ask": qa_min.ask_message(q, asks, N), "log": log})
-            print(json.dumps(results[-1], ensure_ascii=False, indent=1))
-            continue
+            r = {"question": q, "ask": qa_min.ask_message(q, asks, N), "log": log}
+            print(json.dumps(r, ensure_ascii=False, indent=1), flush=True)
+            return r
         qe = prep["question_en"]
         hits, vec_start = chunks.search(model, qe, nss or None)
         log.append(f"entry(name): {[short(n) for n in name_start]}")
@@ -297,15 +311,13 @@ def main():
         log.append(f"walk: 노드 {len(reached)}개, 근거 {len(collected)}개")
         explore_code(llm, qe, collected, log)
         ans, usage = qa_min.answer(llm, qe, collected)
-        results.append({"question": q, "question_en": qe, "answer": ans.get("answer"),
-                        "evidence_ids": [short(i) for i in ans.get("evidence_ids", [])],
-                        "common_knowledge_used": ans.get("common_knowledge_used", []),
-                        "start_nodes": [short(n) for n in start], "paths": paths[:200], "log": log})
-        print(json.dumps({k: results[-1][k] for k in ("question", "answer", "evidence_ids")}, ensure_ascii=False,
-                         indent=1), flush=True)
-    out = BUILD / "qa_v2_results.json"
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("->", out)
+        r = {"question": q, "question_en": qe, "answer": ans.get("answer"),
+             "evidence_ids": [short(i) for i in ans.get("evidence_ids", [])],
+             "common_knowledge_used": ans.get("common_knowledge_used", []),
+             "start_nodes": [short(n) for n in start], "paths": paths[:200], "log": log}
+        print(json.dumps({k: r[k] for k in ("question", "answer", "evidence_ids")}, ensure_ascii=False, indent=1),
+              flush=True)
+        return r
 
 
 if __name__ == "__main__":
