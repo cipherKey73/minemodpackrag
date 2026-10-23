@@ -48,6 +48,7 @@ FOLLOW = ["places_block", "input", "output", "catalyst", "render_only", "recipes
           "raw.dependencies[]", "script"] + [r["path"] for r in yaml.safe_load(
               open(Path(__file__).with_name("graph_schema_v2.yaml"), encoding="utf-8")).get("jar_relations", [])]
 SLOT_RELS = ["input", "output", "catalyst", "render_only", "ingredients"]
+FORWARD_ONLY = ["class", "instance_class", "superclass", "interfaces[]"]
 
 
 def short(nid):
@@ -110,13 +111,17 @@ def walk(start, namespaces):
         if not frontier or len(seen) >= MAX_NODES:
             break
         rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+                   # 클래스 관계는 정방향만 (Class 에서 거꾸로 가면 같은 클래스를 쓰는 아이템 수천 개로 퍼진다)
+                   "AND NOT (type(r) IN $fwd_only AND startNode(r) <> a) "
                    # 칸 목록은 들어온 반대쪽으로만: 아이템에서 왔으면 레시피로, 레시피에서 왔으면 재료로
                    # (같은 칸 목록의 다른 아이템·같은 칸을 쓰는 다른 레시피로 새지 않게)
                    "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
                    "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
                    "RETURN a.node_id AS a, type(r) AS rel, startNode(r) = a AS out, b.node_id AS b, "
-                   "b:JeiSlotList AS slot, c.node_id AS c, type(r2) AS rel2 LIMIT 20000",
-                   ids=frontier, types=FOLLOW + ["ingredients"], slot=SLOT_RELS)
+                   "b:JeiSlotList AS slot, c.node_id AS c, type(r2) AS rel2 "
+                   # 한도가 차기 전에 레시피 입출력이 먼저 들어오게
+                   "ORDER BY CASE WHEN b:JeiSlotList THEN 0 ELSE 1 END LIMIT 20000",
+                   ids=frontier, types=FOLLOW + ["ingredients"], slot=SLOT_RELS, fwd_only=FORWARD_ONLY)
         nxt = []
         for r in rows:
             tgt, how = (r["c"], f"-{r['rel']}-[slots]-{r['rel2']}-") if r["slot"] else (r["b"], f"-{r['rel']}-")
