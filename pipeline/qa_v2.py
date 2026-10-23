@@ -49,6 +49,15 @@ K_BM25 = CFG["entry"].get("k_bm25", 0)
 MOD_SCOPE = CFG["entry"].get("mod_scope", False)   # false | rule (코드 확인만) | llm (질문 준비 scope + 코드 확인)
 # 모드 이름 글자 비교 (2026-10-23 사용자 결정): 소문자·글자/숫자만 남겨 비교, 같으면 일치, 아니면 글자 유사도 >= MOD_CHAR
 MOD_CHAR = CFG["entry"].get("mod_char", 0.9)
+# 아이템 이름 글자 비교 (2026-10-23 사용자 승인, 시험): 정확 일치 -> 정규화 일치 -> 글자 유사도 >= ITEM_CHAR -> 이름 임베딩
+# 정규화한 이름이 ITEM_MIN_LEN 글자보다 짧으면 글자 유사도는 쓰지 않는다 (crusher / crushed 처럼 짧으면 쉽게 높아짐)
+ITEM_CHAR, ITEM_MIN_LEN = CFG["entry"].get("item_char", 0), CFG["entry"].get("item_min_len", 8)
+
+
+def norm_name(x):
+    """소문자, 글자·숫자만, 단어 끝 복수형 s 제거 (Steel Ingots -> steelingot)"""
+    words = re.findall(r"[a-z0-9]+", x.lower())
+    return "".join(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words)
 # 설정 키 형제 (2026-10-23 사용자 결정): 도착한 설정 키와 같은 파일·같은 구역의 키가 SIB_MAX 개 이하면 같이 가져온다
 SIB_MAX = CFG["walk"].get("config_siblings", 0)
 # 질문 벡터·BM25 가 찾을 청크 종류 (all = 입구 종류 전부). 2026-10-23 사용자 시험: 질문 벡터는 자연어(가이드·퀘스트)만
@@ -809,6 +818,40 @@ def setup():
             N.mod_display.setdefault(short_k, N.mod_display.pop(k, short_k))
     extend_names(N)
     qa_min.code_availability = source_status
+    raw_resolve_item = N.resolve_item
+    norm_index = {}
+    for k in N.items:
+        norm_index.setdefault(norm_name(k), []).append(k)
+
+    def resolve_item(name, mod_ids=()):
+        k = name.strip().lower()
+        if not ITEM_CHAR or k in N.items:
+            return raw_resolve_item(name, mod_ids)
+        from difflib import get_close_matches, SequenceMatcher
+        nk, how = norm_name(name), None
+        keys = norm_index.get(nk, [])
+        if keys:
+            how = f"norm:{nk}"
+        elif len(nk) >= ITEM_MIN_LEN:
+            close = get_close_matches(nk, list(norm_index), n=2, cutoff=ITEM_CHAR)
+            # 1등이 하나로 정해질 때만 (같은 점수 2개면 애매하므로 임베딩에 맡김)
+            if close and (len(close) == 1 or SequenceMatcher(None, nk, close[0]).ratio()
+                          > SequenceMatcher(None, nk, close[1]).ratio()):
+                keys = norm_index[close[0]]
+                how = f"chars:{close[0]} {SequenceMatcher(None, nk, close[0]).ratio():.2f}"
+        if not keys:
+            return raw_resolve_item(name, mod_ids)
+        from pipeline.name_resolve import namespace
+        nss = {m.split("mod:", 1)[-1] for m in mod_ids}
+        nodes = sorted({n for key in keys for n in N.items[key] if not nss or namespace(n) in nss})
+        if not nodes:
+            return raw_resolve_item(name, mod_ids)
+        cands = {}
+        for n in nodes:
+            cands.setdefault(namespace(n), []).append(n)
+        return {"name": name, "status": "ok" if len(cands) == 1 else "ambiguous", "nodes": nodes,
+                "candidates": cands, "how": how, "matched": N.display[keys[0]]}
+    N.resolve_item = resolve_item
     raw_resolve_mod = N.resolve_mod
 
     def resolve_mod(name):
