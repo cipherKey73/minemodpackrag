@@ -61,7 +61,12 @@ EV_SKIP_RECIPE_ITEMS = EV.get("skip_recipe_items", False)
 EV_MAX_VEC = EV.get("max_vec", 0)
 # 같은 종류 합치기 (2026-10-23 사용자 승인, 시험): merge_from 걸음 이상에서 온 같은 종류 청크는 대표 1개 + "외 N개" 이름 목록
 EV_MERGE, EV_MERGE_FROM = EV.get("merge", False), EV.get("merge_from", 2)
-EV_HOP_DECAY = EV.get("hop_decay", 0.5)   # order=path 일 때 걸음마다 곱하는 값   # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
+EV_HOP_DECAY = EV.get("hop_decay", 0.5)
+# 간선 두 종류 (2026-10-23 사용자 제안, 시험): pipeline/edge_kinds.yaml 의 terminal 간선으로 온 노드는
+# 도착으로만 치고 근거·따라가기에서 뺀다 (도착 ID 가 출발 청크에 이미 적혀 있음). 질문 이름·입구는 예외
+EDGE_KINDS = CFG["walk"].get("edge_kinds", False)
+TERMINAL = {(e[0], e[1]) for e in yaml.safe_load(open(Path(__file__).with_name("edge_kinds.yaml"), encoding="utf-8"))["edges"]
+            if e[4] == "terminal"} if EDGE_KINDS else set()   # order=path 일 때 걸음마다 곱하는 값   # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
 MAX_CHUNKS = EV.get("max_chunks", MAX_CHUNKS)
 ENTRY_KINDS = {"Item+Block", "Item", "Block", "Mod", "Config", "Quest", "Chapter", "GuideEntry", "PackDataFile",
                "Fluid", "Chemical", "EntityType", "Biome", "Structure", "Enchantment", "MobEffect", "Attribute",
@@ -328,7 +333,7 @@ def walk(start, frontier, namespaces, qv, chunks, log):
     seen, order, paths, used = set(start), list(dict.fromkeys(start)), [], {}
     hubs, frontier = [], list(dict.fromkeys(frontier))
     hop_of = {n: 0 for n in start}
-    how_of, via_of = {}, {}
+    how_of, via_of, terminal = {}, {}, set()
 
     def closeness(t):
         v = chunks.node_vec(t)
@@ -411,9 +416,9 @@ def walk(start, frontier, namespaces, qv, chunks, log):
             else:
                 how = f"-{r['rel']}-" if r["out"] else f"<-{r['rel']}-"
             if keep is None or how in keep:
-                groups.append((r["a"], how, r["n"], r["ts"]))
+                groups.append((r["a"], how, r["n"], r["ts"], any((l, how) in TERMINAL for l in (r.get("la") or []))))
         nxt = []
-        for a, how, n, ts in groups:
+        for a, how, n, ts, term in groups:
             ts = [t for t in ts if t not in seen]
             if n > HUB_CAP:   # 허브 규칙
                 ts = sorted(ts, key=lambda t: -closeness(t))[:HUB_KEEP]
@@ -426,8 +431,12 @@ def walk(start, frontier, namespaces, qv, chunks, log):
                 hop_of[t] = hop
                 how_of[t] = how
                 via_of[t] = (a, n)   # 어디서 왔나, 그 (노드, 관계) 묶음의 이웃 수 (다리 크기)
+                if term:   # 참조만 하는 간선: 도착으로만 (근거·다음 걸음에서 뺌)
+                    terminal.add(t)
                 paths.append(f"[{hop}] {short(a)} {how} {short(t)}")
                 # 모드를 고른 질문이면 그 모드 밖 노드는 도착만 하고 넘어가지 않는다 (클래스·메서드는 이어 간다)
+                if term:
+                    continue
                 if not namespaces or ns_of(t) in namespaces or short(t).startswith(("class:", "method:")):
                     nxt.append(t)
         log.append(f"walk[{hop}]: 출발 {len(frontier)}개, 묶음 {len(groups)}, 새 노드 {len(nxt)}, "
@@ -438,7 +447,7 @@ def walk(start, frontier, namespaces, qv, chunks, log):
     if EDGE_SCORE:
         log.append("edges: " + ", ".join(f"{h} {sc}{'' if st == 'user_written' else '(d)'}" for h, (sc, st) in
                                          sorted(used.items(), key=lambda x: -x[1][0])[:15]))
-    walk.hop_of, walk.how_of, walk.via_of = hop_of, how_of, via_of
+    walk.hop_of, walk.how_of, walk.via_of, walk.terminal = hop_of, how_of, via_of, terminal
     return order, paths
 
 
@@ -970,8 +979,11 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
         drop = set()
         if EV_MAX_VEC:   # 순위가 낮은 벡터 입구는 근거에서 뺀다 (따라가기로도 도착했으면 남김)
             drop = {n for n in vec_start[EV_MAX_VEC:] if n not in name_start and n not in walk.how_of}
+        slugs = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in prep["names"]]
         for n in reached:
             if n in drop:
+                continue
+            if n in walk.terminal and n not in start and not any(sl and sl in short(n).lower() for sl in slugs):
                 continue
             if EV_SKIP_RECIPE_ITEMS and walk.how_of.get(n, "").endswith("-[slots]-ingredients-"):
                 continue
@@ -1035,7 +1047,6 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
         else:
             order = list(dict.fromkeys(first + list(collected)))
         pool = {**{k: chunks.by_id[k] for k in order if k in chunks.by_id}, **collected}
-        slugs = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in prep["names"]]
         order = merge_same_kind(order, pool, walk.hop_of, log, slugs)
         order, total = order[:MAX_CHUNKS], 0
         if EV_TOKENS:   # 토큰 상한: 넘치는 청크부터 뺀다 (첫 청크는 항상 넣음)
