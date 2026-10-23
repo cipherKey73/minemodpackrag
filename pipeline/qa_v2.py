@@ -35,10 +35,12 @@ BUILD = PACK_PATH.parent / "build_v2"
 PFX = f"{PACK['pack_id']}@{PACK['pack_version']}|"
 SOURCES = Path(PACK["sources_dir"])
 EMBED_MODEL = "Qwen/Qwen3-Embedding-0.6B"
-K_FIND, THETA_FIND = 10, 0.5          # 설계 부록 초기값
-MAX_HOPS = 2
-MAX_NODES = 400                        # 한 질문에서 모을 노드 상한 (흔한 재료에서 폭발 방지)
-MAX_CHUNKS = 60                        # 답변 LLM 에 넣을 근거 청크 상한
+CFG = yaml.safe_load(open(Path(__file__).with_name("retrieval_config.yaml"), encoding="utf-8"))
+K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"], CFG["entry"]["vec_walk"]
+MAX_HOPS, H_EDGE = CFG["walk"]["max_hops"], CFG["walk"]["h_edge"]
+MAX_NODES = CFG["walk"]["max_nodes"]       # 안전 상한 (허브 규칙이 먼저 거른다)
+MAX_CHUNKS = CFG["walk"]["max_chunks"]     # 답변 LLM 에 넣을 근거 청크 상한
+HUB_CAP, HUB_KEEP, HUB_FETCH = CFG["hub"]["hub_cap"], CFG["hub"]["hub_keep"], CFG["hub"]["hub_fetch"]
 ENTRY_KINDS = {"Item+Block", "Item", "Block", "Mod", "Config", "Quest", "Chapter", "GuideEntry", "PackDataFile",
                "Fluid", "Chemical", "EntityType", "Biome", "Structure", "Enchantment", "MobEffect", "Attribute",
                "Dimension"}
@@ -112,48 +114,17 @@ def code_chunks(ids):
                       "text": f"// {r['f']}:{r['lo']}\n{r['src']}"} for r in rows}
 
 
-# ------------------------------------------------------------------ 따라가기
-def walk(start, namespaces):
-    seen, frontier, paths = set(start), list(start), []
-    order = list(dict.fromkeys(start))   # 도착 순서 (가까운 걸음이 앞) -> 근거 상한에서 먼 것부터 잘리게
-    for hop in range(1, MAX_HOPS + 1):
-        if not frontier or len(seen) >= MAX_NODES:
-            break
-        rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
-                   # 클래스 관계는 정방향만 (Class 에서 거꾸로 가면 같은 클래스를 쓰는 아이템 수천 개로 퍼진다)
-                   "AND NOT (type(r) IN $fwd_only AND startNode(r) <> a) "
-                   # 칸 목록은 들어온 반대쪽으로만: 아이템에서 왔으면 레시피로, 레시피에서 왔으면 재료로
-                   # (같은 칸 목록의 다른 아이템·같은 칸을 쓰는 다른 레시피로 새지 않게)
-                   "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
-                   "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
-                   "RETURN a.node_id AS a, type(r) AS rel, startNode(r) = a AS out, b.node_id AS b, "
-                   "b:JeiSlotList AS slot, c.node_id AS c, type(r2) AS rel2 "
-                   # 한도가 차기 전에 레시피 입출력이 먼저 들어오게
-                   "ORDER BY slot DESC LIMIT 20000",
-                   ids=frontier, types=FOLLOW + ["ingredients"], slot=SLOT_RELS, fwd_only=FORWARD_ONLY)
-        nxt = []
-        for r in rows:
-            tgt, how = (r["c"], f"-{r['rel']}-[slots]-{r['rel2']}-") if r["slot"] else (r["b"], f"-{r['rel']}-")
-            if tgt is None or tgt in seen:
-                continue
-            if len(seen) >= MAX_NODES:
-                break
-            seen.add(tgt)
-            order.append(tgt)
-            paths.append(f"[{hop}] {short(r['a'])} {how} {short(tgt)}")
-            # 모드를 고른 질문이면 그 모드 밖 노드는 도착만 하고 넘어가지 않는다 (클래스·메서드는 이어 간다)
-            if not namespaces or ns_of(tgt) in namespaces or short(tgt).startswith(("class:", "method:")):
-                nxt.append(tgt)
-        frontier = nxt
-    return order, paths
-
-
-# ------------------------------------------------------------------ 관계 의미로 따라가기 (설계 ③, 2026-10-23 시험 적용)
-# 간선 의미 시트 data/edge_semantics/edge_semantics_v2_draft.csv (draft + user_written) 를 그대로 쓴다.
-# (출발 라벨, 관계, 방향) 의 의미 문장과 질문의 유사도 >= THETA_EDGE 인 관계만 따라간다. 규칙 1(fields.*)은 기본 제외.
-# 이웃이 N_ALL 개를 넘는 (노드, 관계) 묶음은 이웃 청크 벡터의 질문 유사도 상위 K_E 개만 + "N개 중 K_E개" 기록
-EDGE_SCORE = "--edge-score" in sys.argv
-THETA_EDGE, H_EDGE, N_ALL, K_E = 0.4, 3, 100, 10      # 설계 부록 retrieval_config 초기값
+# ------------------------------------------------------------------ 따라가기 (끔·상위 k·누적 p 공통)
+# 관계 의미 끔: FOLLOW 관계 전부. 켬: 간선 의미 시트(data/edge_semantics/edge_semantics_v2_draft.csv, draft + user_written)
+# 의 (출발 라벨, 관계, 방향) 의미 문장과 질문 유사도로 걸음마다 관계를 고른다 (설계 ③). 규칙 1(fields.*)은 제외.
+# 허브 규칙 (retrieval_config.yaml hub): 한 노드에서 한 관계로 나가는 이웃이 HUB_CAP 개를 넘으면 질문과 가까운 HUB_KEEP 개만.
+# 방향 규칙 (끔일 때): 칸 목록은 들어온 반대쪽으로만, 클래스 관계는 정방향만 (같은 칸·같은 클래스의 다른 것으로 새지 않게)
+EDGE_SCORE = "--edge-score" in sys.argv or "--edge-pick" in sys.argv
+#   theta  : 유사도 >= THETA_EDGE (설계 그대로. Qwen3 에서는 최고 0.39 라 거의 다 잘림)
+#   topk:K : 걸음마다, 지금 갈 수 있는 관계 중 유사도 상위 K 개
+#   topp:P : 걸음마다, 유사도를 softmax(온도 TOPP_T)로 바꿔 높은 것부터 누적 P 가 될 때까지
+EDGE_PICK = sys.argv[sys.argv.index("--edge-pick") + 1] if "--edge-pick" in sys.argv else CFG["edge"]["pick"]
+THETA_EDGE, TOPP_T = CFG["edge"]["theta_edge"], CFG["edge"]["topp_t"]
 EDGE_SHEET = Path(PACK["extracted_dir"]).parent / "edge_semantics" / "edge_semantics_v2_draft.csv"
 _EDGES = None
 
@@ -179,56 +150,105 @@ def _edge(labels, rel, out, E):
     return None
 
 
-def walk_edges(start, namespaces, qv, chunks, log):
-    from pipeline.step4_embed import load_model  # noqa: F401  (모델은 이미 올라가 있음)
-    E = edge_table(_MODEL)
-    rels = sorted({k[1] for k in E} | {"ingredients"})
-    seen, frontier, paths, used = set(start), list(start), [], {}
-    for hop in range(1, H_EDGE + 1):
+def pick_edges(scores):
+    """{관계: 유사도} -> 따라갈 관계만 (EDGE_PICK 방식)"""
+    ranked = sorted(scores.items(), key=lambda x: -x[1])
+    kind, _, v = EDGE_PICK.partition(":")
+    if kind == "topk":
+        return dict(ranked[:int(v)])
+    if kind == "topp":
+        if not ranked:
+            return {}
+        w = np.exp((np.array([sc for _, sc in ranked]) - ranked[0][1]) / TOPP_T)
+        cum = np.cumsum(w / w.sum())
+        return dict(ranked[:int(np.searchsorted(cum, float(v))) + 1])
+    return {h: sc for h, sc in ranked if sc >= THETA_EDGE}
+
+
+def walk(start, frontier, namespaces, qv, chunks, log):
+    """start: 도착으로 칠 입구 전부, frontier: 따라가기를 시작할 노드. -> (도착 순서, 경로)"""
+    E = edge_table(_MODEL) if EDGE_SCORE else None
+    types = sorted({k[1] for k in E} | {"ingredients"}) if EDGE_SCORE else FOLLOW + ["ingredients"]
+    seen, order, paths, used = set(start), list(dict.fromkeys(start)), [], {}
+    hubs, frontier = [], list(dict.fromkeys(frontier))
+
+    def closeness(t):
+        v = chunks.node_vec(t)
+        return float(v @ qv) if v is not None else -1.0
+
+    for hop in range(1, (H_EDGE if EDGE_SCORE else MAX_HOPS) + 1):
         if not frontier or len(seen) >= MAX_NODES:
             break
+        t_h = time.time()
+        hop_types, slot_rels, keep = types, SLOT_RELS, None
+        if EDGE_SCORE:
+            # 1단계: 지금 갈 수 있는 관계 종류만 (이웃을 펼치지 않아 싸다) -> 의미 점수로 고른다
+            kinds = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+                        "RETURN DISTINCT [l IN labels(a) WHERE l <> 'Node'] AS la, type(r) AS rel, "
+                        "startNode(r) = a AS out, b:JeiSlotList AS slot", ids=frontier, types=types)
+            cand = {}
+            for k in kinds:
+                if k["slot"]:   # 칸 목록 너머 관계: ingredients 로 왔으면 레시피 쪽 넷, 아니면 ingredients
+                    for rel2 in ([x for x in SLOT_RELS if x != "ingredients"] if k["rel"] == "ingredients"
+                                 else ["ingredients"]):
+                        e = _edge(["JeiSlotList"], rel2, k["rel"] != "ingredients", E)
+                        if e is not None:
+                            cand[f"-{k['rel']}-[slots]-{rel2}-"] = (k["rel"], rel2, e)
+                else:
+                    e = _edge(k["la"], k["rel"], k["out"], E)
+                    if e is not None:
+                        cand[f"-{k['rel']}-" if k["out"] else f"<-{k['rel']}-"] = (k["rel"], None, e)
+            for how, (_, _, e) in cand.items():
+                used[how] = (round(float(e[0] @ qv), 3), e[1])
+            keep = pick_edges({h: used[h][0] for h in cand})
+            log.append(f"edges[{hop}] {EDGE_PICK}: {[(h, round(sc, 3)) for h, sc in keep.items()]}")
+            hop_types = sorted({cand[h][0] for h in keep})
+            slot_rels = sorted({cand[h][1] for h in keep if cand[h][1]}) or ["-"]
+        # 2단계: (출발 노드, 관계, 방향) 묶음마다 이웃 수와 이웃 목록 (최대 HUB_FETCH) -> 허브 판정은 묶음 단위
         rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+                   "AND NOT (type(r) IN $fwd_only AND startNode(r) <> a) "
                    "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
                    "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
-                   "RETURN a.node_id AS a, [l IN labels(a) WHERE l <> 'Node'] AS la, type(r) AS rel, "
-                   "startNode(r) = a AS out, b.node_id AS b, b:JeiSlotList AS slot, c.node_id AS c, "
-                   "type(r2) AS rel2, startNode(r2) = b AS out2 LIMIT 50000",
-                   ids=frontier, types=rels, slot=SLOT_RELS)
-        groups = {}
+                   "WITH a, type(r) AS rel, startNode(r) = a AS out, b:JeiSlotList AS slot, type(r2) AS rel2, "
+                   "startNode(r2) = b AS out2, CASE WHEN b:JeiSlotList THEN c.node_id ELSE b.node_id END AS t "
+                   "WHERE t IS NOT NULL "
+                   "RETURN a.node_id AS a, [l IN labels(a) WHERE l <> 'Node'] AS la, rel, out, slot, rel2, out2, "
+                   "count(DISTINCT t) AS n, collect(DISTINCT t)[..$fetch] AS ts",
+                   ids=frontier, types=hop_types, slot=slot_rels, fetch=HUB_FETCH,
+                   fwd_only=[] if EDGE_SCORE else FORWARD_ONLY)
+        t_db = time.time() - t_h
+        groups = []
         for r in rows:
             if r["slot"]:
-                if r["c"] is None:
-                    continue
-                e = _edge(["JeiSlotList"], r["rel2"], r["out2"], E)
-                tgt, how = r["c"], f"-{r['rel']}-[slots]-{r['rel2']}-"
+                how = f"-{r['rel']}-[slots]-{r['rel2']}-"
             else:
-                e = _edge(r["la"], r["rel"], r["out"], E)
-                tgt, how = r["b"], f"-{r['rel']}-" if r["out"] else f"<-{r['rel']}-"
-            if e is None:
-                continue
-            sc = float(e[0] @ qv)
-            used[how] = (round(sc, 3), e[1])
-            if sc < THETA_EDGE:
-                continue
-            groups.setdefault((r["a"], how), set()).add(tgt)
+                how = f"-{r['rel']}-" if r["out"] else f"<-{r['rel']}-"
+            if keep is None or how in keep:
+                groups.append((r["a"], how, r["n"], r["ts"]))
         nxt = []
-        for (a, how), tgts in groups.items():
-            tgts = [t for t in tgts if t not in seen]
-            if len(tgts) > N_ALL:
-                scored = sorted(tgts, key=lambda t: -(float(chunks.node_vec(t) @ qv) if chunks.node_vec(t) is not None else -1))
-                paths.append(f"[{hop}] {short(a)} {how} {len(tgts)}개 중 {K_E}개")
-                tgts = scored[:K_E]
-            for t in tgts:
+        for a, how, n, ts in groups:
+            ts = [t for t in ts if t not in seen]
+            if n > HUB_CAP:   # 허브 규칙
+                ts = sorted(ts, key=lambda t: -closeness(t))[:HUB_KEEP]
+                hubs.append(f"[{hop}] {short(a)} {how} {n}개 -> {len(ts)}개" + (" (일부만 봄)" if n > HUB_FETCH else ""))
+            for t in ts:
                 if len(seen) >= MAX_NODES:
                     break
                 seen.add(t)
+                order.append(t)
                 paths.append(f"[{hop}] {short(a)} {how} {short(t)}")
+                # 모드를 고른 질문이면 그 모드 밖 노드는 도착만 하고 넘어가지 않는다 (클래스·메서드는 이어 간다)
                 if not namespaces or ns_of(t) in namespaces or short(t).startswith(("class:", "method:")):
                     nxt.append(t)
+        log.append(f"walk[{hop}]: 출발 {len(frontier)}개, 묶음 {len(groups)}, 새 노드 {len(nxt)}, "
+                   f"허브 {sum(h.startswith(f'[{hop}]') for h in hubs)}, DB {t_db:.1f}초")
         frontier = nxt
-    log.append("edges: " + ", ".join(f"{h} {sc}{'' if st == 'user_written' else '(d)'}" for h, (sc, st) in
-                                     sorted(used.items(), key=lambda x: -x[1][0])[:15]))
-    return sorted(seen), paths
+    if hubs:
+        log.append(f"hub(>{HUB_CAP} -> {HUB_KEEP}): " + "; ".join(hubs[:30]))
+    if EDGE_SCORE:
+        log.append("edges: " + ", ".join(f"{h} {sc}{'' if st == 'user_written' else '(d)'}" for h, (sc, st) in
+                                         sorted(used.items(), key=lambda x: -x[1][0])[:15]))
+    return order, paths
 
 
 _MODEL = None
@@ -572,6 +592,36 @@ def mod_family(mod_ids):
     return set(mod_ids) | {r["id"] for r in rows}
 
 
+def _by_mod(nodes, named, family):
+    """모드는 거르지 않고 고르는 데만: 이름 후보가 여러 모드에 있을 때 고른 모드 -> 그 애드온 순으로 좁힌다"""
+    for nss in (named, family):
+        hit = [n for n in nodes if ns_of(n) in nss]
+        if hit:
+            return hit
+    return nodes
+
+
+def _tag_fallback(name, log):
+    """이름이 맞은 아이템이 JEI 에 하나도 안 보이면 (예: Steel -> xycraft 숨은 아이템)
+    태그 c:<종류>/<이름> 의 JEI 에 보이는 아이템. 종류는 ingots -> gems -> 나머지 전부 순"""
+    slug = name.strip().lower().replace(" ", "_")
+    rows = run("MATCH (t:Tag)-[:`values[]`]->(i:Node) WHERE t.node_id ENDS WITH $suffix "
+               "AND t.node_id CONTAINS '|tag:minecraft:item#c:' RETURN t.node_id AS t, i.node_id AS i",
+               suffix=f"/{slug}")
+    groups = {}
+    for r in rows:
+        if _rid(r["i"]) in JEI_VISIBLE:
+            groups.setdefault(r["t"].rsplit("#c:", 1)[-1].split("/")[0], []).append(r["i"])
+    for g in ("ingots", "gems"):
+        if g in groups:
+            log.append(f"name {name}: JEI 에 안 보임 -> 태그 c:{g}/{slug} {[short(x) for x in groups[g]]}")
+            return sorted(set(groups[g]))
+    out = sorted({x for v in groups.values() for x in v})
+    if out:
+        log.append(f"name {name}: JEI 에 안 보임 -> 태그 c:*/{slug} {[short(x) for x in out]}")
+    return out
+
+
 def resolve_v2(prep, N, log):
     asks, mod_ids = [], set()
     for m in prep["mods"]:
@@ -581,13 +631,29 @@ def resolve_v2(prep, N, log):
             mod_ids |= set(r["mods"])
         else:
             asks.append(r)
+    named = {short(m).removeprefix("mod:") for m in mod_ids}
     if mod_ids:
         fam = mod_family(mod_ids)
         log.append(f"mod family: {sorted(short(m) for m in fam)}")
         mod_ids = fam
+    family = {short(m).removeprefix("mod:") for m in mod_ids}
     start = []
     for n in prep["names"]:
-        r = N.resolve_item(n, sorted(mod_ids))
+        r = N.resolve_item(n)          # 모드로 거르지 않는다 (바닐라 Phantom 처럼 모드 밖 이름도 잡히게)
+        nodes = r["nodes"]
+        # 퀘스트 제목은 아이템·몹 등 다른 이름이 없을 때만 (제목이 아이템 이름과 겹치는 경우가 많음)
+        if any(not short(x).startswith("quest:") for x in nodes):
+            nodes = [x for x in nodes if not short(x).startswith("quest:")]
+        nodes = _by_mod(nodes, named, family) if family else nodes
+        items = [x for x in nodes if short(x).startswith(("item:", "block:"))]
+        if items and len(items) == len(nodes) and not any(_rid(x) in JEI_VISIBLE for x in items):
+            nodes = _tag_fallback(n, log) or nodes
+        if nodes != r["nodes"]:
+            cands = {}
+            for x in nodes:
+                cands.setdefault(qa_min.node_namespace(short(x)), []).append(x)
+            r.update(nodes=nodes, candidates=cands,
+                     status="unrecognized" if not nodes else "ok" if len(cands) <= 1 else "ambiguous")
         if r["status"] == "ambiguous" or (r["status"] == "ok" and len(r["nodes"]) > 1):
             nodes, hidden = _visible_first(r["nodes"])
             if hidden:
@@ -606,7 +672,7 @@ def resolve_v2(prep, N, log):
             asks.append(r)
         else:
             log.append(f"name {n}: 사전에 없음 -> 되묻지 않고 벡터 입구로")
-    return start, {short(m).removeprefix("mod:") for m in mod_ids}, asks
+    return start, family, asks
 
 
 # ------------------------------------------------------------------ 채점용 (eval_v2.py)
@@ -650,7 +716,7 @@ def _ask(q, chunks, llm, model, N):
             print(json.dumps(r, ensure_ascii=False, indent=1), flush=True)
             return r
         qe = prep["question_en"]
-        hits, vec_start = chunks.search(model, qe, nss or None)
+        hits, vec_start = chunks.search(model, qe)   # 모드로 거르지 않음 (검토 의견, 2026-10-23 승인)
         log.append(f"entry(name): {[short(n) for n in name_start]}")
         log.append(f"entry(vector): {[(short(c), s) for c, s in hits]}")
         start = list(dict.fromkeys(name_start + vec_start))
@@ -665,11 +731,11 @@ def _ask(q, chunks, llm, model, N):
                             "evidence": [it["id"] for v in groups.values() for it in v]}}
             print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
             return r
-        if EDGE_SCORE:
-            qv = model.encode([qe], normalize_embeddings=True, prompt_name="query")[0]
-            reached, paths = walk_edges(start, nss, qv, chunks, log)
-        else:
-            reached, paths = walk(start, nss)
+        qv = model.encode([qe], normalize_embeddings=True, prompt_name="query")[0]
+        # 벡터 입구는 상위 VEC_WALK 개에서만 따라간다 (나머지는 입구·근거로만)
+        vec_walk = list(dict.fromkeys(n for cid, sc in hits[:VEC_WALK] if sc >= THETA_FIND
+                                      for n in chunks.by_id[cid]["node_ids"]))
+        reached, paths = walk(start, name_start + vec_walk, nss, qv, chunks, log)
         collected = {}
         for n in reached:
             c = chunks.by_node.get(n)
@@ -684,7 +750,7 @@ def _ask(q, chunks, llm, model, N):
         stages = {"entry": [short(n) for n in start], "reached": [short(n) for n in reached],
                   "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]})}
         if NO_ANSWER:   # 단계별 채점용: 답변·코드 도구 LLM 을 부르지 않는다
-            return {"question": q, "question_en": qe, "stages": stages, "log": log}
+            return {"question": q, "question_en": qe, "stages": stages, "log": log, "paths": paths}
         explore_code(llm, qe, collected, log)
         ans, usage = qa_min.answer(llm, qe, collected)
         r = {"question": q, "question_en": qe, "answer": ans.get("answer"),

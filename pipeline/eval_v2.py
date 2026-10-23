@@ -8,18 +8,22 @@
 1~3 은 답변 LLM 없이 잰다. 질문 준비 결과는 data/eval/prep_cache.json 에 캐시해서 다시 잴 때 토큰 0.
 expect=ask 인 질문은 되물었으면 통과, expect=refuse 는 채점에서 뺀다.
 
-실행: python -m pipeline.eval_v2 data/pack.yaml [--answer] [--edge-score] [--model 이름] [--only E1,H3]
-출력: 표 (화면) + data/eval/eval_<모델>[_edge][_answer].json
+실행: python -m pipeline.eval_v2 data/pack.yaml [--answer] [--modes off,topk:5,topp:0.8] [--model 이름] [--only E1,H3]
+  --modes: 관계 고르는 방식 여러 개를 한 번 띄운 프로세스에서 차례로 (모델·벡터를 다시 안 불러서 빠름)
+출력: 표 (화면) + data/eval/eval_<모델>_<방식>[_answer].json (질문마다 로그, 정답 노드별 단계 표시)
 """
 import json
+import re
 import sys
+import time
 
 import yaml
 
 from pipeline import qa_v2
-from pipeline.qa_v2 import BUILD, EDGE_SCORE, qa_min, setup
+from pipeline.qa_v2 import BUILD, qa_min, setup
 
 STAGES = ["entry", "reached", "evidence", "answer"]
+PROGRESS = BUILD.parent / "eval" / "progress.txt"   # 채점 진행 (문항마다 한 줄, 실행할 때마다 새로)
 
 
 def hit(gold, got):
@@ -43,9 +47,51 @@ def main():
     gold = yaml.safe_load(open(BUILD.parent / "eval" / "gold.yaml", encoding="utf-8"))
     if only:
         gold = [g for g in gold if g["id"] in only]
+    t0 = time.time()
+    PROGRESS.write_text("", encoding="utf-8")
     chunks, llm, model, N = setup()
+    progress(f"준비 {time.time() - t0:.1f}초")
+    modes = (args[args.index("--modes") + 1].split(",") if "--modes" in args
+             else [qa_v2.EDGE_PICK if qa_v2.EDGE_SCORE else "off"])
+    for mode in modes:
+        qa_v2.EDGE_SCORE = mode != "off"
+        if mode != "off":
+            qa_v2.EDGE_PICK = mode
+        t1 = time.time()
+        score(gold, chunks, llm, model, N, mode)
+        progress(f"[{mode}] 끝 {time.time() - t1:.1f}초")
+
+
+PATH_RE = re.compile(r"^\[(\d+)\] (\S+) (\S+) (\S+)$")
+
+
+def noise(paths, gold_nodes):
+    """담은 노드를 관계별·출발 노드별로 세고, 그중 정답 노드 수 (잡음 비율 확인용)"""
+    by_rel, by_from = {}, {}
+    for p in paths:
+        m = PATH_RE.match(p)
+        if not m:
+            continue
+        _, a, how, t = m.groups()
+        g = int(any(hit(x, [t]) for x in gold_nodes))
+        for d, k in ((by_rel, how), (by_from, a)):
+            d.setdefault(k, [0, 0])
+            d[k][0] += 1
+            d[k][1] += g
+    top = lambda d: dict(sorted(d.items(), key=lambda x: -x[1][0])[:15])
+    return {"nodes": sum(v[0] for v in by_rel.values()), "gold": sum(v[1] for v in by_rel.values()),
+            "by_rel [노드, 정답]": top(by_rel), "by_from [노드, 정답]": top(by_from)}
+
+
+def progress(line):
+    print(line, flush=True)
+    with open(PROGRESS, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def score(gold, chunks, llm, model, N, mode):
     rows, totals = [], {s: [0, 0] for s in STAGES}
-    for g in gold:
+    for i, g in enumerate(gold, 1):
         expect = g.get("expect", "answer")
         if expect == "refuse":
             rows.append({"id": g["id"], "skip": "refuse"})
@@ -56,6 +102,8 @@ def main():
             rows.append({"id": g["id"], "error": f"{type(e).__name__}: {e}"})
             continue
         row = {"id": g["id"], "asked": "ask" in r, "timing": r.get("timing"), "log": r.get("log")}
+        if r.get("paths") is not None:
+            row["noise"] = noise(r["paths"], g["nodes"])
         if expect == "ask":
             row["pass"] = "ask" in r
             rows.append(row)
@@ -66,10 +114,19 @@ def main():
                 continue
             got = st.get(s, [])
             n = sum(hit(x, got) for x in g["nodes"])
+            for x in g["nodes"]:   # 정답 노드마다 어느 단계까지 잡혔나 (눈으로 확인용)
+                row.setdefault("gold", {}).setdefault(x, [])
+                if hit(x, got):
+                    row["gold"][x].append(s)
             row[s] = f"{n}/{len(g['nodes'])}"
             totals[s][0] += n
             totals[s][1] += len(g["nodes"])
         rows.append(row)
+        walks = " ".join(l.split(": ", 1)[1].split(", ")[-1] for l in (r.get("log") or []) if l.startswith("walk["))
+        nz = row.get("noise") or {}
+        progress(f"[{mode}] {i}/{len(gold)} {g['id']} {(r.get('timing') or {}).get('total_s')}초 "
+                 f"(따라가기 DB {walks or '-'}) 입구 {row.get('entry')} 도착 {row.get('reached')} "
+                 f"근거 {row.get('evidence')} 담은 노드 {nz.get('nodes', '-')} 중 정답 {nz.get('gold', '-')}")
     # 표
     cols = [s for s in STAGES if not (s == "answer" and qa_v2.NO_ANSWER)]
     print("\n| # | " + " | ".join(cols) + " | 비고 |")
@@ -83,7 +140,7 @@ def main():
             note = "되물음(실패)" if r["asked"] else ""
             print(f"| {r['id']} | " + " | ".join(r.get(c, "0/?") for c in cols) + f" | {note} |")
     print("| 합계 | " + " | ".join(f"{totals[c][0]}/{totals[c][1]}" for c in cols) + " | |")
-    tag = f"{qa_min.MODEL}{'_edge' if EDGE_SCORE else ''}{'' if qa_v2.NO_ANSWER else '_answer'}"
+    tag = f"{qa_min.MODEL}_{mode.replace(':', '')}{'' if qa_v2.NO_ANSWER else '_answer'}"
     out = BUILD.parent / "eval" / f"eval_{tag}.json"
     out.write_text(json.dumps({"totals": totals, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("->", out)
