@@ -39,7 +39,7 @@ edges:
   - ["PackDataFile", "-input.item-", 78, 1.00, terminal]
   - ["BlockEntityType", "-instance_class-", 200, 0.00, expand]
   - ["Class", "-interfaces[]-", 200, 0.00, expand]
-  - ["Block", "-loot_table-", 200, 1.00, terminal]
+  - ["Block", "-loot_table-", 200, 1.00, expand]  # 사용자 검토: 내용 필요
   - ["PackDataFile", "-mob_effect-", 26, 1.00, terminal]
   - ["Recipe", "-output-[slots]-ingredients-", 200, 0.69, expand]
   - ["PackDataFile", "-passiveEffects[].effect-", 16, 1.00, terminal]
@@ -47,7 +47,7 @@ edges:
   - ["PackDataFile", "-primary_type-", 200, 1.00, terminal]
   - ["Quest", "-raw.dependencies[]-", 200, 0.06, expand]
   - ["Quest", "-raw.rewards[].item.id-", 200, 0.99, terminal]
-  - ["Quest", "-raw.tasks[].item.id-", 200, 0.97, terminal]
+  - ["Quest", "-raw.tasks[].item.id-", 200, 0.97, expand]  # 사용자 검토: 내용 필요
   - ["JeiCategory", "-recipes-", 200, 0.00, expand]
   - ["Block", "-references_config-", 27, 0.00, expand]
   - ["BlockEntityType", "-references_config-", 29, 0.00, expand]
@@ -55,7 +55,7 @@ edges:
   - ["PackDataFile", "-registry_name-", 89, 1.00, terminal]
   - ["PackDataFile", "-rewards[].loot_table-", 3, 1.00, terminal]
   - ["PackDataFile", "-rewards[].stacks[].id-", 32, 1.00, terminal]
-  - ["Recipe", "-script-", 200, 1.00, terminal]
+  - ["Recipe", "-script-", 200, 1.00, expand]  # 사용자 검토: 내용 필요
   - ["PackDataFile", "-spirits[].spirit-", 200, 1.00, terminal]
   - ["Class", "-superclass-", 200, 0.00, expand]
   - ["BlockEntityType", "-valid_blocks[]-", 200, 0.00, expand]

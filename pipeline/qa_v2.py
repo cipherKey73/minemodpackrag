@@ -45,6 +45,10 @@ for _i, _a in enumerate(sys.argv):
 K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"], CFG["entry"]["vec_walk"]
 K_MOD, THETA_MOD = CFG["entry"].get("k_mod", 0), CFG["entry"].get("theta_mod", 0.0)
 K_BM25 = CFG["entry"].get("k_bm25", 0)
+# 모드 이름 글자 비교 (2026-10-23 사용자 결정): 소문자·글자/숫자만 남겨 비교, 같으면 일치, 아니면 글자 유사도 >= MOD_CHAR
+MOD_CHAR = CFG["entry"].get("mod_char", 0.9)
+# 설정 키 형제 (2026-10-23 사용자 결정): 도착한 설정 키와 같은 파일·같은 구역의 키가 SIB_MAX 개 이하면 같이 가져온다
+SIB_MAX = CFG["walk"].get("config_siblings", 0)
 # 질문 벡터·BM25 가 찾을 청크 종류 (all = 입구 종류 전부). 2026-10-23 사용자 시험: 질문 벡터는 자연어(가이드·퀘스트)만
 VEC_KINDS, BM25_KINDS = CFG["entry"].get("vec_kinds", "all"), CFG["entry"].get("bm25_kinds", "all")
 # 데이터 다리 (2026-10-23 사용자 승인, 시험): 입구 상위 아이템의 데이터 특징(태그·속성·설정)을 같이 가진 다른 아이템을 입구에 더함
@@ -265,6 +269,29 @@ def merge_same_kind(order, pool, hop_of, log, names=()):
             out.append(after[k])
     log.append(f"merge: {len(drop)}개 청크를 {len(after)}개 목록으로 합침")
     return out
+
+
+def config_siblings(reached, hop_of, log):
+    """도착한 설정 키마다 같은 파일·같은 구역(마지막 '.' 앞)의 키를 본다. SIB_MAX 개 이하면 도착에 더한다"""
+    have, added, seen_sec = set(reached), [], set()
+    for n in [x for x in reached if short(x).startswith("config:")]:
+        f, _, key = short(n).partition("#")
+        sec = key.rsplit(".", 1)[0] + "." if "." in key else ""
+        if (f, sec) in seen_sec:
+            continue
+        seen_sec.add((f, sec))
+        rows = run("MATCH (c:Config) WHERE c.node_id STARTS WITH $p RETURN c.node_id AS id", p=f"{PFX}{f}#{sec}")
+        sib = [r["id"] for r in rows if "." not in short(r["id"]).partition("#")[2][len(sec):]]
+        if len(sib) > SIB_MAX:
+            continue
+        for x in sib:
+            if x not in have:
+                have.add(x)
+                added.append(x)
+                hop_of[x] = hop_of.get(n, 0) + 1
+    if added:
+        log.append(f"config siblings: {len(added)}개 {[short(x) for x in added][:10]}")
+    return list(reached) + added
 
 
 def code_chunks(ids):
@@ -731,6 +758,23 @@ def setup():
             N.mod_display.setdefault(short_k, N.mod_display.pop(k, short_k))
     extend_names(N)
     qa_min.code_availability = source_status
+    raw_resolve_mod = N.resolve_mod
+
+    def resolve_mod(name):
+        r = raw_resolve_mod(name)
+        if r["status"] == "ok" or not MOD_CHAR:
+            return r
+        from difflib import SequenceMatcher
+        norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+        q = norm(name)
+        scored = sorted(((SequenceMatcher(None, q, norm(k)).ratio(), k) for k in N.mods if norm(k)), reverse=True)
+        if scored and scored[0][0] >= MOD_CHAR:
+            ids = sorted({m for sc, k in scored if sc == scored[0][0] for m in N.mods[k]})
+            return {"name": name, "status": "ok" if len(ids) == 1 else "ambiguous", "mods": ids,
+                    "how": f"chars:{scored[0][1]} {scored[0][0]:.2f}", "near": [(k, round(sc, 2)) for sc, k in scored[:5]]}
+        r["near_chars"] = [(k, round(sc, 2)) for sc, k in scored[:5]]
+        return r
+    N.resolve_mod = resolve_mod
     return chunks, llm, model, N
 
 
@@ -975,6 +1019,8 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
         vec_walk = list(dict.fromkeys(n for cid, sc in hits[:VEC_WALK] if sc >= THETA_FIND
                                       for n in chunks.by_id[cid]["node_ids"]))
         reached, paths = walk(start, name_start + vec_walk, nss, qv, chunks, log)
+        if SIB_MAX:
+            reached = config_siblings(reached, walk.hop_of, log)
         collected = {}
         drop = set()
         if EV_MAX_VEC:   # 순위가 낮은 벡터 입구는 근거에서 뺀다 (따라가기로도 도착했으면 남김)
