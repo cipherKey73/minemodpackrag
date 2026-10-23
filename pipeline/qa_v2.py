@@ -228,6 +228,10 @@ def explore_code(llm, question, collected, log):
         msgs.append(m.model_dump(exclude_none=True))
         # 한 응답의 도구 요청을 모두 같이 실행한다 (LLM 호출 횟수를 줄이려고, 2026-10-23 사용자 승인)
         calls = [(tc, json.loads(tc.function.arguments)) for tc in m.tool_calls]
+        if SERIAL_TOOLS:   # 비교용: 예전처럼 한 번에 하나만
+            for tc, _ in calls[1:]:
+                msgs.append({"role": "tool", "tool_call_id": tc.id, "content": "skipped: one call per turn"})
+            calls = calls[:1]
         with ThreadPoolExecutor(min(8, len(calls))) as ex:
             results = list(ex.map(lambda c: find_definition(c[1].get("name", ""), c[1].get("in_class")), calls))
         for (tc, args), (res, added) in zip(calls, results):
@@ -351,7 +355,7 @@ def format_list(groups):
 def main():
     from pipeline.name_resolve import Names
     from pipeline.step4_embed import load_model
-    args = sys.argv[2:]
+    args = [a for a in sys.argv[2:] if a != "--serial-tools"]
     if args and args[0] == "--file":
         qs = [l.strip() for l in open(args[1], encoding="utf-8") if l.strip() and not l.startswith(("[", "검증"))]
     else:
@@ -391,6 +395,7 @@ def main():
 
 
 LLM_STATS = {"calls": 0, "seconds": 0.0}
+SERIAL_TOOLS = "--serial-tools" in sys.argv   # 속도 비교용 (병렬 도구 호출 전 방식)
 
 
 def ask(q, chunks, llm, model, N):
