@@ -25,6 +25,10 @@ def load(g, pack, out_dir):
     for r in run("SHOW INDEXES YIELD name, type WHERE type <> 'LOOKUP'"):
         run(f"DROP INDEX `{r['name']}` IF EXISTS")
     run("CREATE CONSTRAINT node_id IF NOT EXISTS FOR (n:Node) REQUIRE n.node_id IS UNIQUE")
+    # 이전 적재에서 생긴 공유 층 관계 중복 정리 (같은 두 노드 사이 같은 이름 관계는 하나만)
+    run("MATCH (a:Node)-[r]->(b:Node) WHERE a.pack_id IS NULL AND b.pack_id IS NULL "
+        "WITH a, b, type(r) AS t, collect(r) AS rs WHERE size(rs) > 1 "
+        "UNWIND rs[1..] AS dup DELETE dup")
 
     print("노드...")
     groups = defaultdict(list)
@@ -40,11 +44,19 @@ def load(g, pack, out_dir):
         print(f"  {labels} {len(rows):,} (누적 {done:,})")
 
     print("관계...")
+    # 팩 노드는 위에서 지웠으므로 팩 노드가 끼는 관계는 CREATE.
+    # 공유 층 노드끼리의 관계(Class -superclass-> Class 등)는 다시 적재해도 남아 있으므로 MERGE (중복 방지)
     for name, rows in g.rels.items():
         for i in range(0, len(rows), BATCH):
             part = [{"s": s, "t": t, "p": {k: v for k, v in p.items() if v is not None}} for s, t, p in rows[i:i + BATCH]]
-            run(f"UNWIND $rows AS row MATCH (a:Node {{node_id: row.s}}) MATCH (b:Node {{node_id: row.t}}) "
-                f"CREATE (a)-[r:`{name}`]->(b) SET r += row.p", rows=part)
+            create = [r for r in part if r["s"].startswith(g.pfx) or r["t"].startswith(g.pfx)]
+            merge = [r for r in part if not (r["s"].startswith(g.pfx) or r["t"].startswith(g.pfx))]
+            if create:
+                run(f"UNWIND $rows AS row MATCH (a:Node {{node_id: row.s}}) MATCH (b:Node {{node_id: row.t}}) "
+                    f"CREATE (a)-[r:`{name}`]->(b) SET r += row.p", rows=create)
+            if merge:
+                run(f"UNWIND $rows AS row MATCH (a:Node {{node_id: row.s}}) MATCH (b:Node {{node_id: row.t}}) "
+                    f"MERGE (a)-[r:`{name}`]->(b) SET r += row.p", rows=merge)
         print(f"  {name} {len(rows):,}")
 
     nodes = {r["l"]: r["c"] for r in run("MATCH (n:Node) UNWIND labels(n) AS l RETURN l, count(*) AS c")}
