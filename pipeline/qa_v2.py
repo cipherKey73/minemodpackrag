@@ -110,7 +110,10 @@ def walk(start, namespaces):
         if not frontier or len(seen) >= MAX_NODES:
             break
         rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+                   # 칸 목록은 들어온 반대쪽으로만: 아이템에서 왔으면 레시피로, 레시피에서 왔으면 재료로
+                   # (같은 칸 목록의 다른 아이템·같은 칸을 쓰는 다른 레시피로 새지 않게)
                    "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
+                   "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
                    "RETURN a.node_id AS a, type(r) AS rel, startNode(r) = a AS out, b.node_id AS b, "
                    "b:JeiSlotList AS slot, c.node_id AS c, type(r2) AS rel2 LIMIT 20000",
                    ids=frontier, types=FOLLOW + ["ingredients"], slot=SLOT_RELS)
