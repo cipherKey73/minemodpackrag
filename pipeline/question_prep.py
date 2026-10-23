@@ -26,9 +26,13 @@ Return JSON with exactly these keys:
   (e.g. "what items ...", "all recipes for ...", "which machines ..."), otherwise "lookup".
 - "filter": only for "list" questions with a condition, a list of {"field": short English description of the
   property, "op": one of "==", "!=", ">", ">=", "<", "<=", "contains", "value": number or string}.
-  Use [] if there is no condition."""
+  Use [] if there is no condition.
+- "scope": "single_mod" if everything the question asks about belongs to one mod (and its add-ons) that the question
+  names, otherwise "cross_mod" (things from several mods, comparisons across mods, vanilla mechanics, or no mod named)."""
 
 TYPES = {"lookup", "list"}
+SCOPES = {"single_mod", "cross_mod"}
+PROMPT_VERSION = "2"   # 프롬프트가 바뀌면 올린다 (질문 준비 캐시 키). 2: scope 추가 (2026-10-23)
 OPS = {"==", "!=", ">", ">=", "<", "<=", "contains"}
 
 
@@ -44,7 +48,7 @@ def validate(raw, question):
     """형식만 검사하고 고친다 (값을 지어내지 않음). 고친 내용은 problems 에 남긴다."""
     problems = []
     out = {"question_en": raw.get("question_en"), "names": raw.get("names"), "mods": raw.get("mods"),
-           "type": raw.get("type"), "filter": raw.get("filter")}
+           "type": raw.get("type"), "filter": raw.get("filter"), "scope": raw.get("scope")}
     if not isinstance(out["question_en"], str) or not out["question_en"].strip():
         problems.append("question_en 없음: 원문 사용")
         out["question_en"] = question
@@ -66,6 +70,9 @@ def validate(raw, question):
         out["filter"] = []
     if out["type"] == "lookup" and out["filter"]:
         problems.append("조회형인데 filter 있음: 그대로 둠")
+    if out["scope"] not in SCOPES:   # 모르면 넓게 (좁히기는 틀리면 정답이 통째로 빠지므로)
+        problems.append(f"scope 값 오류 ({out['scope']}): cross_mod")
+        out["scope"] = "cross_mod"
     out["problems"] = problems
     return out
 

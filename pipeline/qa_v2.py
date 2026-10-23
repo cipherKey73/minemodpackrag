@@ -46,7 +46,7 @@ K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"
 K_MOD, THETA_MOD = CFG["entry"].get("k_mod", 0), CFG["entry"].get("theta_mod", 0.0)
 K_BM25 = CFG["entry"].get("k_bm25", 0)
 # 질문 속 모드가 확실하면 벡터 입구를 그 모드(+애드온) + 바닐라 + 팩 퀘스트·팩 가이드로 좁힌다 (2026-10-23 사용자 제안, 시험)
-MOD_SCOPE = CFG["entry"].get("mod_scope", False)
+MOD_SCOPE = CFG["entry"].get("mod_scope", False)   # false | rule (코드 확인만) | llm (질문 준비 scope + 코드 확인)
 # 모드 이름 글자 비교 (2026-10-23 사용자 결정): 소문자·글자/숫자만 남겨 비교, 같으면 일치, 아니면 글자 유사도 >= MOD_CHAR
 MOD_CHAR = CFG["entry"].get("mod_char", 0.9)
 # 설정 키 형제 (2026-10-23 사용자 결정): 도착한 설정 키와 같은 파일·같은 구역의 키가 SIB_MAX 개 이하면 같이 가져온다
@@ -1004,7 +1004,8 @@ PREP_CACHE_PATH = BUILD.parent / "eval" / "prep_cache.json"   # 질문 준비 �
 
 
 def cached_prep(llm, q):
-    key = f"{qa_min.MODEL}|{q}"
+    from pipeline.question_prep import PROMPT_VERSION
+    key = f"{qa_min.MODEL}|v{PROMPT_VERSION}|{q}"
     cache = json.loads(PREP_CACHE_PATH.read_text(encoding="utf-8")) if PREP_CACHE_PATH.exists() else {}
     if key not in cache:
         cache[key], _ = prepare(llm, qa_min.MODEL, q)
@@ -1041,7 +1042,7 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
         qe = prep["question_en"]
         # 질문 속 모드로는 거르지 않음 (검토 의견). 드롭다운으로 고른 모드면 그 범위 안에서만
         # 질문 속 모드가 확실하고 (모두 ok) 이름이 모두 그 모드 안에서 찾아졌으면 벡터 입구를 그 모드로 좁힌다
-        sure = (MOD_SCOPE and nss and prep["mods"] and not notes and not any(a.get("mods") is not None for a in asks)
+        sure = (MOD_SCOPE and (MOD_SCOPE != "llm" or prep.get("scope") == "single_mod") and nss and prep["mods"] and not notes and not any(a.get("mods") is not None for a in asks)
                 and all(ns_of(n) in nss for n in name_start if short(n).startswith(("item:", "block:"))))
         if sure:
             log.append(f"mod scope: 벡터 입구를 {sorted(nss)} + 바닐라·퀘스트·팩 가이드로 좁힘")
