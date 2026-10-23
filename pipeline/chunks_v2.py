@@ -162,6 +162,8 @@ def _pack(parts, limit):
     out, cur = [], ""
     for p in parts:
         units = [p] if len(p) <= limit else [x for x in re.split(r"\n\s*\n", p) if x.strip()]
+        # 문단 하나가 그래도 길면 줄 단위
+        units = [y for u in units for y in ([u] if len(u) <= limit else [z for z in u.split("\n") if z.strip()])]
         for u in units:
             if cur and len(cur) + len(u) > limit:
                 out.append(cur)
