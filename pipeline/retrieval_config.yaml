@@ -22,3 +22,10 @@ edge:
   pick: topk:5        # theta | topk:K | topp:P  (명령줄 --edge-pick 이 우선)
   theta_edge: 0.4     # pick=theta 일 때
   topp_t: 0.05        # pick=topp 일 때 softmax 온도
+# 근거 (답변 LLM 에 넣는 청크) 순서와 상한
+evidence:
+  order: walk         # walk: 입구 -> 따라간 순서 | sim: 이름 입구·코드 -> 나머지를 질문 유사도 순
+  max_chunks: 60
+  max_tokens: 0       # 0 = 토큰 상한 없음
+  skip_recipe_items: true    # 레시피에서 칸 목록 너머로 도착한 재료·결과 아이템을 근거에서 뺌 (레시피 청크에 ID 가 이미 있음)
+  max_vec: 0          # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다

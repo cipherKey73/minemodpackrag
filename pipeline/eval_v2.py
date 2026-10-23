@@ -111,6 +111,7 @@ def score(gold, chunks, llm, model, N, mode):
                                 "first_gold_rank": golds[0] if golds else None,
                                 "tokens": sum(c["tokens"] for c in ev),
                                 "gold_tokens": sum(ev[i - 1]["tokens"] for i in golds)}
+            row["evidence_chunks [id, 토큰, 정답]"] = [[c["id"], c["tokens"], i in golds] for i, c in enumerate(ev, 1)]
         if expect == "ask":
             row["pass"] = "ask" in r
             rows.append(row)
