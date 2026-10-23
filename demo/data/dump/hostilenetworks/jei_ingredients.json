@@ -1,0 +1,2356 @@
+[
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:vindicator",
+    "id": "hostilenetworks:data_model",
+    "name": "Vindicator Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:vindicator\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/osmium_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Osmium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/osmium_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:polar_bear",
+    "id": "hostilenetworks:data_model",
+    "name": "Polar Bear Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:polar_bear\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:wither",
+    "id": "hostilenetworks:data_model",
+    "name": "Wither Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:wither\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:ghast",
+    "id": "hostilenetworks:data_model",
+    "name": "Ghast Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ghast\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/copper_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Copper Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/copper_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:vindicator",
+    "id": "hostilenetworks:prediction",
+    "name": "Vindicator Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:vindicator\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:fab_directive",
+    "id": "hostilenetworks:fab_directive",
+    "name": "Fabrication Directive",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:fab_directive"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:polar_bear",
+    "id": "hostilenetworks:prediction",
+    "name": "Polar Bear Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:polar_bear\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:hoglin",
+    "id": "hostilenetworks:prediction",
+    "name": "Hoglin Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:hoglin\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/nether_quartz_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Nether Quartz Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/nether_quartz_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/xychorium_ore_stone_green",
+    "id": "hostilenetworks:data_model",
+    "name": "Green Xychorium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_green\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:spider",
+    "id": "hostilenetworks:prediction",
+    "name": "Spider Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:spider\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:ghast",
+    "id": "hostilenetworks:prediction",
+    "name": "Ghast Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ghast\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:slime",
+    "id": "hostilenetworks:prediction",
+    "name": "Slime Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:slime\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/mithril_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Mithril Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/mithril_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/fluorite_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Fluorite Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/fluorite_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/xychorium_ore_stone_dark",
+    "id": "hostilenetworks:prediction",
+    "name": "Dark Xychorium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_dark\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:phantom",
+    "id": "hostilenetworks:prediction",
+    "name": "Phantom Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:phantom\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/dimensional_shard_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Dimensional Shard Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/dimensional_shard_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/coal_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Coal Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/coal_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/monazite_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Monazite Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/monazite_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/deepslate_replica_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Deepslate Replica Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/deepslate_replica_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:evoker",
+    "id": "hostilenetworks:data_model",
+    "name": "Evoker Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:evoker\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/xychorium_ore_stone_red",
+    "id": "hostilenetworks:prediction",
+    "name": "Red Xychorium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_red\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/deepslate_replica_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Deepslate Replica Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/deepslate_replica_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:warden",
+    "id": "hostilenetworks:prediction",
+    "name": "Warden Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:warden\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:wither_skeleton",
+    "id": "hostilenetworks:data_model",
+    "name": "Wither Skeleton Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:wither_skeleton\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:skeleton",
+    "id": "hostilenetworks:data_model",
+    "name": "Skeleton Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:skeleton\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/lead_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Lead Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/lead_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/lead_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Lead Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/lead_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/black_quartz_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Black Quartz Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/black_quartz_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:glow_squid",
+    "id": "hostilenetworks:prediction",
+    "name": "Glow Squid Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:glow_squid\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:drowned",
+    "id": "hostilenetworks:data_model",
+    "name": "Drowned Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:drowned\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/tin_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Tin Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/tin_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:overworld_prediction",
+    "id": "hostilenetworks:overworld_prediction",
+    "name": "Generalized Overworld Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:overworld_prediction"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/tin_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Tin Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/tin_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/brilliant_stone",
+    "id": "hostilenetworks:prediction",
+    "name": "Brilliant Stone Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/brilliant_stone\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:wither_skeleton",
+    "id": "hostilenetworks:prediction",
+    "name": "Wither Skeleton Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:wither_skeleton\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:witch",
+    "id": "hostilenetworks:prediction",
+    "name": "Witch Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:witch\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:creeper",
+    "id": "hostilenetworks:data_model",
+    "name": "Creeper Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:creeper\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:elder_guardian",
+    "id": "hostilenetworks:prediction",
+    "name": "Elder Guardian Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:elder_guardian\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:chicken",
+    "id": "hostilenetworks:data_model",
+    "name": "Chicken Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:chicken\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:zombified_piglin",
+    "id": "hostilenetworks:prediction",
+    "name": "Zombified Piglin Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:zombified_piglin\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/soulstone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Soulstone Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/soulstone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:irons_spellbooks/cryomancer",
+    "id": "hostilenetworks:data_model",
+    "name": "Cryomancer Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:irons_spellbooks/cryomancer\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/uranium_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Uranium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/uranium_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:snow_golem",
+    "id": "hostilenetworks:prediction",
+    "name": "Snow Golem Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:snow_golem\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:witch",
+    "id": "hostilenetworks:data_model",
+    "name": "Witch Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:witch\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/antimony_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Antimony Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/antimony_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/mithril_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Mithril Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/mithril_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/inferium_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Inferium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/inferium_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/bauxite_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Bauxite Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/bauxite_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:rabbit",
+    "id": "hostilenetworks:data_model",
+    "name": "Rabbit Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:rabbit\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:ars_nouveau/wilden_mobs",
+    "id": "hostilenetworks:prediction",
+    "name": "Wilden Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ars_nouveau/wilden_mobs\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:ars_nouveau/wilden_boss",
+    "id": "hostilenetworks:prediction",
+    "name": "Wilden Chimera Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ars_nouveau/wilden_boss\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:guardian",
+    "id": "hostilenetworks:data_model",
+    "name": "Guardian Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:guardian\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/ancient_debris",
+    "id": "hostilenetworks:data_model",
+    "name": "Ancient Debris Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/ancient_debris\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:ars_nouveau/wilden_boss",
+    "id": "hostilenetworks:data_model",
+    "name": "Wilden Chimera Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ars_nouveau/wilden_boss\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/xychorium_ore_stone_blue",
+    "id": "hostilenetworks:prediction",
+    "name": "Blue Xychorium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_blue\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_center",
+    "id": "hostilenetworks:data_center",
+    "name": "Data Center",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_center"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:ars_nouveau/wilden_mobs",
+    "id": "hostilenetworks:data_model",
+    "name": "Wilden Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ars_nouveau/wilden_mobs\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:sheep",
+    "id": "hostilenetworks:data_model",
+    "name": "Sheep Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:sheep\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/redstone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Redstone Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/redstone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:enderman",
+    "id": "hostilenetworks:prediction",
+    "name": "Enderman Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:enderman\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:ender_dragon",
+    "id": "hostilenetworks:data_model",
+    "name": "Ender Dragon Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ender_dragon\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/xychorium_ore_stone_blue",
+    "id": "hostilenetworks:data_model",
+    "name": "Blue Xychorium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_blue\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/diamond_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Diamond Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/diamond_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/redstone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Redstone Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/redstone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:loot_fabricator",
+    "id": "hostilenetworks:loot_fabricator",
+    "name": "Loot Fabricator",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:loot_fabricator"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/emerald_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Emerald Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/emerald_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:drowned",
+    "id": "hostilenetworks:prediction",
+    "name": "Drowned Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:drowned\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/bauxite_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Bauxite Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/bauxite_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:hoglin",
+    "id": "hostilenetworks:data_model",
+    "name": "Hoglin Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:hoglin\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:slime",
+    "id": "hostilenetworks:data_model",
+    "name": "Slime Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:slime\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:evoker",
+    "id": "hostilenetworks:prediction",
+    "name": "Evoker Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:evoker\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:pig",
+    "id": "hostilenetworks:prediction",
+    "name": "Pig Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:pig\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/lapis_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Lapis Lazuli Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/lapis_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/nickel_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Nickel Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/nickel_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/titanium_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Titanium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/titanium_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/monazite_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Monazite Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/monazite_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:magma_cube",
+    "id": "hostilenetworks:prediction",
+    "name": "Magma Cube Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:magma_cube\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/ancient_debris",
+    "id": "hostilenetworks:prediction",
+    "name": "Ancient Debris Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/ancient_debris\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/xychorium_ore_stone_green",
+    "id": "hostilenetworks:prediction",
+    "name": "Green Xychorium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_green\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:deep_learner",
+    "id": "hostilenetworks:deep_learner",
+    "name": "Deep Learner",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:deep_learner"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:sheep",
+    "id": "hostilenetworks:prediction",
+    "name": "Sheep Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:sheep\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:zombie",
+    "id": "hostilenetworks:data_model",
+    "name": "Zombie Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:zombie\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/lapis_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Lapis Lazuli Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/lapis_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/iron_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Iron Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/iron_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:squid",
+    "id": "hostilenetworks:data_model",
+    "name": "Squid Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:squid\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:sim_chamber",
+    "id": "hostilenetworks:sim_chamber",
+    "name": "Simulation Chamber",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:sim_chamber"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/emerald_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Emerald Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/emerald_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/brilliant_stone",
+    "id": "hostilenetworks:data_model",
+    "name": "Brilliant Stone Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/brilliant_stone\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/nickel_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Nickel Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/nickel_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:squid",
+    "id": "hostilenetworks:prediction",
+    "name": "Squid Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:squid\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/prosperity_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Prosperity Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/prosperity_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/inferium_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Inferium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/inferium_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/salt_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Salt Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/salt_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/gold_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Gold Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/gold_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:phantom",
+    "id": "hostilenetworks:data_model",
+    "name": "Phantom Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:phantom\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:elder_guardian",
+    "id": "hostilenetworks:data_model",
+    "name": "Elder Guardian Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:elder_guardian\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:iron_golem",
+    "id": "hostilenetworks:prediction",
+    "name": "Iron Golem Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:iron_golem\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/titanium_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Titanium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/titanium_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:twilight_prediction",
+    "id": "hostilenetworks:twilight_prediction",
+    "name": "Generalized Twilight Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:twilight_prediction"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:magma_cube",
+    "id": "hostilenetworks:data_model",
+    "name": "Magma Cube Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:magma_cube\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/black_quartz_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Black Quartz Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/black_quartz_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:iron_golem",
+    "id": "hostilenetworks:data_model",
+    "name": "Iron Golem Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:iron_golem\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/uranium_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Uranium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/uranium_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/xychorium_ore_stone_light",
+    "id": "hostilenetworks:prediction",
+    "name": "Light Xychorium Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_light\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/aluminum_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Aluminum Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/aluminum_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/xychorium_ore_stone_red",
+    "id": "hostilenetworks:data_model",
+    "name": "Red Xychorium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_red\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/coal_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Coal Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/coal_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/copper_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Copper Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/copper_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:zombified_piglin",
+    "id": "hostilenetworks:data_model",
+    "name": "Zombified Piglin Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:zombified_piglin\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:mooshroom",
+    "id": "hostilenetworks:prediction",
+    "name": "Mooshroom Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:mooshroom\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:blank_data_model",
+    "id": "hostilenetworks:blank_data_model",
+    "name": "Model Framework",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:blank_data_model"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/osmium_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Osmium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/osmium_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:zombie",
+    "id": "hostilenetworks:prediction",
+    "name": "Zombie Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:zombie\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/xychorium_ore_stone_dark",
+    "id": "hostilenetworks:data_model",
+    "name": "Dark Xychorium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_dark\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:cow",
+    "id": "hostilenetworks:prediction",
+    "name": "Cow Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:cow\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:cod",
+    "id": "hostilenetworks:prediction",
+    "name": "Cod Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:cod\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:breeze",
+    "id": "hostilenetworks:data_model",
+    "name": "Breeze Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:breeze\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:rabbit",
+    "id": "hostilenetworks:prediction",
+    "name": "Rabbit Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:rabbit\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/platinum_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Platinum Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/platinum_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/prosperity_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Prosperity Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/prosperity_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blaze",
+    "id": "hostilenetworks:data_model",
+    "name": "Blaze Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blaze\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:ender_dragon",
+    "id": "hostilenetworks:prediction",
+    "name": "Ender Dragon Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:ender_dragon\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/xychorium_ore_stone_light",
+    "id": "hostilenetworks:data_model",
+    "name": "Light Xychorium Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/xychorium_ore_stone_light\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:pig",
+    "id": "hostilenetworks:data_model",
+    "name": "Pig Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:pig\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blaze",
+    "id": "hostilenetworks:prediction",
+    "name": "Blaze Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blaze\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:shulker",
+    "id": "hostilenetworks:data_model",
+    "name": "Shulker Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:shulker\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:bat",
+    "id": "hostilenetworks:prediction",
+    "name": "Bat Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:bat\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/dimensional_shard_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Dimensional Shard Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/dimensional_shard_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:snow_golem",
+    "id": "hostilenetworks:data_model",
+    "name": "Snow Golem Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:snow_golem\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:skeleton",
+    "id": "hostilenetworks:prediction",
+    "name": "Skeleton Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:skeleton\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/zinc_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Zinc Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/zinc_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction_matrix",
+    "id": "hostilenetworks:prediction_matrix",
+    "name": "Prediction Matrix",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction_matrix"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:spider",
+    "id": "hostilenetworks:data_model",
+    "name": "Spider Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:spider\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:mooshroom",
+    "id": "hostilenetworks:data_model",
+    "name": "Mooshroom Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:mooshroom\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:enderman",
+    "id": "hostilenetworks:data_model",
+    "name": "Enderman Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:enderman\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:chicken",
+    "id": "hostilenetworks:prediction",
+    "name": "Chicken Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:chicken\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/soulstone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Soulstone Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/soulstone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:creeper",
+    "id": "hostilenetworks:prediction",
+    "name": "Creeper Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:creeper\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/diamond_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Diamond Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/diamond_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:nether_prediction",
+    "id": "hostilenetworks:nether_prediction",
+    "name": "Generalized Nether Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:nether_prediction"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/nether_quartz_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Nether Quartz Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/nether_quartz_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:irons_spellbooks/cryomancer",
+    "id": "hostilenetworks:prediction",
+    "name": "Cryomancer Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:irons_spellbooks/cryomancer\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/antimony_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Antimony Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/antimony_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_center_io_port",
+    "id": "hostilenetworks:data_center_io_port",
+    "name": "Data Center IO Port",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_center_io_port"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:glow_squid",
+    "id": "hostilenetworks:data_model",
+    "name": "Glow Squid Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:glow_squid\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:shulker",
+    "id": "hostilenetworks:prediction",
+    "name": "Shulker Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:shulker\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/aluminum_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Aluminum Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/aluminum_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/tungsten_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Tungsten Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/tungsten_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:end_prediction",
+    "id": "hostilenetworks:end_prediction",
+    "name": "Generalized Ender Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:end_prediction"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:cod",
+    "id": "hostilenetworks:data_model",
+    "name": "Cod Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:cod\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:cow",
+    "id": "hostilenetworks:data_model",
+    "name": "Cow Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:cow\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/zinc_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Zinc Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/zinc_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/gold_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Gold Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/gold_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/iron_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Iron Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/iron_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/tungsten_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Tungsten Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/tungsten_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:wither",
+    "id": "hostilenetworks:prediction",
+    "name": "Wither Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:wither\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:NULL",
+    "id": "hostilenetworks:data_model",
+    "name": "BROKEN Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": false,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"minecraft:enchantments\":{levels:{\"ars_nouveau:reactive\":1}}}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:bat",
+    "id": "hostilenetworks:data_model",
+    "name": "Bat Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:bat\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/platinum_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Platinum Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/platinum_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:warden",
+    "id": "hostilenetworks:data_model",
+    "name": "Warden Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:warden\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:blocks/fluorite_stone_ore",
+    "id": "hostilenetworks:prediction",
+    "name": "Fluorite Ore Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/fluorite_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:guardian",
+    "id": "hostilenetworks:prediction",
+    "name": "Guardian Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:guardian\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:data_model:hostilenetworks:blocks/salt_stone_ore",
+    "id": "hostilenetworks:data_model",
+    "name": "Salt Ore Data Model",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:data_model",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:blocks/salt_stone_ore\"}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "hostilenetworks:prediction:hostilenetworks:breeze",
+    "id": "hostilenetworks:prediction",
+    "name": "Breeze Prediction",
+    "display_mod": "hostilenetworks",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "hostilenetworks:prediction",
+      "components": "{\"hostilenetworks:data_model\":\"hostilenetworks:breeze\"}"
+    }
+  }
+]

@@ -1,0 +1,7 @@
+# 시연용 데이터셋에 넣을 모드 (라이선스: 재배포 가능 확인, docs/mod_sources.csv + 소스 저장소 LICENSE)
+# Mystical Agriculture, Mystical Agradditions, Hostile Neural Networks: MIT / Oritech: CC0-1.0
+mods: [mysticalagriculture, mysticalagradditions, hostilenetworks, oritech]
+# 시연용 팩 정보 (노드 ID 접두어가 원본과 같아야 해서 원본 팩 값을 그대로 씀)
+pack_id: ftb_skies_2_aero
+pack_name: "FTB Skies 2: Aero (시연용: 위 모드만)"
+pack_version: "1.13.0"

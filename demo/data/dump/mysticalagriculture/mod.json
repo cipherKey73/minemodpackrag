@@ -1,0 +1,28 @@
+{
+  "id": "mysticalagriculture",
+  "name": "Mystical Agriculture",
+  "version": "8.0.28",
+  "description": "Grow all your resources!",
+  "file": "MysticalAgriculture-1.21.1-8.0.28.jar",
+  "module": "mysticalagriculture",
+  "dependencies": [
+    {
+      "mod": "neoforge",
+      "type": "required",
+      "version_range": "[21.0.0-beta,)",
+      "side": "both"
+    },
+    {
+      "mod": "minecraft",
+      "type": "required",
+      "version_range": "[1.21,1.21.1)",
+      "side": "both"
+    },
+    {
+      "mod": "cucumber",
+      "type": "required",
+      "version_range": "[8.0.16,)",
+      "side": "both"
+    }
+  ]
+}

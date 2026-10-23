@@ -1,0 +1,28 @@
+{
+  "id": "hostilenetworks",
+  "name": "Hostile Neural Networks",
+  "version": "6.5.1",
+  "description": "Defeating hostile entities - but in simulations!",
+  "file": "HostileNeuralNetworks-1.21.1-6.5.1.jar",
+  "module": "hostilenetworks",
+  "dependencies": [
+    {
+      "mod": "minecraft",
+      "type": "required",
+      "version_range": "[1.21.1,)",
+      "side": "both"
+    },
+    {
+      "mod": "neoforge",
+      "type": "required",
+      "version_range": "[21.1.187,)",
+      "side": "both"
+    },
+    {
+      "mod": "placebo",
+      "type": "required",
+      "version_range": "[9.9.0,)",
+      "side": "both"
+    }
+  ]
+}

@@ -51,3 +51,14 @@ venv/
 *.md
 !/README.md
 *.log
+
+# 시연용 작은 데이터셋 (라이선스상 재배포 가능한 모드만: demo/README.md 참고)
+!/demo/
+/demo/*
+!/demo/*.py
+/demo/_*.py
+!/demo/*.yaml
+!/demo/*.txt
+!/demo/README.md
+!/demo/LICENSES/
+!/demo/data/

@@ -1,0 +1,9 @@
+# 시연용 추가 패키지 (requirements.txt 에 없는, 그래프 RAG 가 쓰는 것). 설치: pip install -r demo/requirements-demo.txt
+-r ../requirements.txt
+numpy==2.5.4
+pyyaml==6.0.3
+openai==2.54.0
+tiktoken==0.14.0
+torch==2.11.0
+transformers==5.20.2
+sentence-transformers==6.2.0

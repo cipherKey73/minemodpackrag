@@ -1,0 +1,46 @@
+{
+  "id": "oritech",
+  "name": "Oritech",
+  "version": "1.2.12",
+  "description": "Simple tech mod.",
+  "file": "oritech-neoforge-1.21.1-1.2.12.jar",
+  "module": "oritech",
+  "dependencies": [
+    {
+      "mod": "neoforge",
+      "type": "required",
+      "version_range": "[21.1.200,)",
+      "side": "both"
+    },
+    {
+      "mod": "minecraft",
+      "type": "required",
+      "version_range": "[1.21,)",
+      "side": "both"
+    },
+    {
+      "mod": "architectury",
+      "type": "required",
+      "version_range": "[13.0.2,)",
+      "side": "both"
+    },
+    {
+      "mod": "athena",
+      "type": "required",
+      "version_range": " ",
+      "side": "client"
+    },
+    {
+      "mod": "geckolib",
+      "type": "required",
+      "version_range": " ",
+      "side": "both"
+    },
+    {
+      "mod": "oracle_index",
+      "type": "optional",
+      "version_range": " ",
+      "side": "both"
+    }
+  ]
+}

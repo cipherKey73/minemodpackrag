@@ -1,0 +1,769 @@
+[
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:awakened_draconium_crux",
+    "id": "mysticalagradditions:awakened_draconium_crux",
+    "name": "Awakened Draconium Crux",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:awakened_draconium_crux"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:supremium_apple",
+    "id": "mysticalagradditions:supremium_apple",
+    "name": "Supremium Apple",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:supremium_apple"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:molten_supremium_bucket",
+    "id": "mysticalagradditions:molten_supremium_bucket",
+    "name": "Molten Supremium Bucket",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_supremium_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:dragon_scale",
+    "id": "mysticalagradditions:dragon_scale",
+    "name": "Dragon Scale",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:dragon_scale"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_ingot",
+    "id": "mysticalagradditions:insanium_ingot",
+    "name": "Insanium Ingot",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:tertium_paxel",
+    "id": "mysticalagradditions:tertium_paxel",
+    "name": "Tertium Paxel",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:tertium_paxel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:end_prosperity_ore",
+    "id": "mysticalagradditions:end_prosperity_ore",
+    "name": "End Prosperity Ore",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:end_prosperity_ore"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:mysticalagradditions:molten_tertium",
+    "id": "mysticalagradditions:molten_tertium",
+    "name": "Molten Tertium",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_tertium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:molten_imperium_bucket",
+    "id": "mysticalagradditions:molten_imperium_bucket",
+    "name": "Molten Imperium Bucket",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_imperium_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_essence",
+    "id": "mysticalagradditions:insanium_essence",
+    "name": "Insanium Essence",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_essence"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:molten_inferium_bucket",
+    "id": "mysticalagradditions:molten_inferium_bucket",
+    "name": "Molten Inferium Bucket",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_inferium_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:creative_essence",
+    "id": "mysticalagradditions:creative_essence",
+    "name": "Creative Essence",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:creative_essence"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:inferium_coal_block",
+    "id": "mysticalagradditions:inferium_coal_block",
+    "name": "Inferium Coal Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:inferium_coal_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:neutronium_crux",
+    "id": "mysticalagradditions:neutronium_crux",
+    "name": "Neutronium Crux",
+    "display_mod": "mysticalagradditions",
+    "listed": false,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:neutronium_crux"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_apple",
+    "id": "mysticalagradditions:insanium_apple",
+    "name": "Insanium Apple",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_apple"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:mysticalagradditions:molten_imperium",
+    "id": "mysticalagradditions:molten_imperium",
+    "name": "Molten Imperium",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_imperium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:gaia_spirit_crux",
+    "id": "mysticalagradditions:gaia_spirit_crux",
+    "name": "Gaia Spirit Crux",
+    "display_mod": "mysticalagradditions",
+    "listed": false,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:gaia_spirit_crux"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:supremium_coal",
+    "id": "mysticalagradditions:supremium_coal",
+    "name": "Supremium Coal",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:supremium_coal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:end_inferium_ore",
+    "id": "mysticalagradditions:end_inferium_ore",
+    "name": "End Inferium Ore",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:end_inferium_ore"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_coal_block",
+    "id": "mysticalagradditions:insanium_coal_block",
+    "name": "Insanium Coal Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_coal_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:prudentium_coal_block",
+    "id": "mysticalagradditions:prudentium_coal_block",
+    "name": "Prudentium Coal Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:prudentium_coal_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:inferium_apple",
+    "id": "mysticalagradditions:inferium_apple",
+    "name": "Inferium Apple",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:inferium_apple"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_farmland",
+    "id": "mysticalagradditions:insanium_farmland",
+    "name": "Insanium Farmland",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_farmland"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:mysticalagradditions:molten_prudentium",
+    "id": "mysticalagradditions:molten_prudentium",
+    "name": "Molten Prudentium",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_prudentium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_block",
+    "id": "mysticalagradditions:insanium_block",
+    "name": "Insanium Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:nether_star_crux",
+    "id": "mysticalagradditions:nether_star_crux",
+    "name": "Nether Star Crux",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:nether_star_crux"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:imperium_coal_block",
+    "id": "mysticalagradditions:imperium_coal_block",
+    "name": "Imperium Coal Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:imperium_coal_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_coal",
+    "id": "mysticalagradditions:insanium_coal",
+    "name": "Insanium Coal",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_coal"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:mysticalagradditions:molten_supremium",
+    "id": "mysticalagradditions:molten_supremium",
+    "name": "Molten Supremium",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_supremium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:molten_tertium_bucket",
+    "id": "mysticalagradditions:molten_tertium_bucket",
+    "name": "Molten Tertium Bucket",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_tertium_bucket"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:mysticalagradditions:molten_inferium",
+    "id": "mysticalagradditions:molten_inferium",
+    "name": "Molten Inferium",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_inferium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:nether_prosperity_ore",
+    "id": "mysticalagradditions:nether_prosperity_ore",
+    "name": "Nether Prosperity Ore",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:nether_prosperity_ore"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:imperium_apple",
+    "id": "mysticalagradditions:imperium_apple",
+    "name": "Imperium Apple",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:imperium_apple"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:molten_soulium_bucket",
+    "id": "mysticalagradditions:molten_soulium_bucket",
+    "name": "Molten Soulium Bucket",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_soulium_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:supremium_coal_block",
+    "id": "mysticalagradditions:supremium_coal_block",
+    "name": "Supremium Coal Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:supremium_coal_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:dragon_egg_crux",
+    "id": "mysticalagradditions:dragon_egg_crux",
+    "name": "Dragon Egg Crux",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:dragon_egg_crux"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:tertium_coal",
+    "id": "mysticalagradditions:tertium_coal",
+    "name": "Tertium Coal",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:tertium_coal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:awakened_supremium_paxel",
+    "id": "mysticalagradditions:awakened_supremium_paxel",
+    "name": "Awakened Supremium Paxel",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:awakened_supremium_paxel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:dragon_egg_chunk",
+    "id": "mysticalagradditions:dragon_egg_chunk",
+    "name": "Dragon Egg Chunk",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:dragon_egg_chunk"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:molten_prudentium_bucket",
+    "id": "mysticalagradditions:molten_prudentium_bucket",
+    "name": "Molten Prudentium Bucket",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_prudentium_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:inferium_paxel",
+    "id": "mysticalagradditions:inferium_paxel",
+    "name": "Inferium Paxel",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:inferium_paxel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:prudentium_apple",
+    "id": "mysticalagradditions:prudentium_apple",
+    "name": "Prudentium Apple",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:prudentium_apple"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:tertium_apple",
+    "id": "mysticalagradditions:tertium_apple",
+    "name": "Tertium Apple",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:tertium_apple"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:nether_star_shard",
+    "id": "mysticalagradditions:nether_star_shard",
+    "name": "Nether Star Shard",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:nether_star_shard"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:withering_soul",
+    "id": "mysticalagradditions:withering_soul",
+    "name": "Withering Soul",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:withering_soul"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_ingot_block",
+    "id": "mysticalagradditions:insanium_ingot_block",
+    "name": "Insanium Ingot Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_ingot_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:inferium_coal",
+    "id": "mysticalagradditions:inferium_coal",
+    "name": "Inferium Coal",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:inferium_coal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:prudentium_paxel",
+    "id": "mysticalagradditions:prudentium_paxel",
+    "name": "Prudentium Paxel",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:prudentium_paxel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:supremium_paxel",
+    "id": "mysticalagradditions:supremium_paxel",
+    "name": "Supremium Paxel",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:supremium_paxel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:nether_inferium_ore",
+    "id": "mysticalagradditions:nether_inferium_ore",
+    "name": "Nether Inferium Ore",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:nether_inferium_ore"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_nugget",
+    "id": "mysticalagradditions:insanium_nugget",
+    "name": "Insanium Nugget",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_nugget"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:prudentium_coal",
+    "id": "mysticalagradditions:prudentium_coal",
+    "name": "Prudentium Coal",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:prudentium_coal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:nitro_crystal_crux",
+    "id": "mysticalagradditions:nitro_crystal_crux",
+    "name": "Nitro Crystal Crux",
+    "display_mod": "mysticalagradditions",
+    "listed": false,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:nitro_crystal_crux"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_gemstone",
+    "id": "mysticalagradditions:insanium_gemstone",
+    "name": "Insanium Gemstone",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_gemstone"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:mysticalagradditions:molten_soulium",
+    "id": "mysticalagradditions:molten_soulium",
+    "name": "Molten Soulium",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:molten_soulium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:insanium_gemstone_block",
+    "id": "mysticalagradditions:insanium_gemstone_block",
+    "name": "Insanium Gemstone Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:insanium_gemstone_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:imperium_coal",
+    "id": "mysticalagradditions:imperium_coal",
+    "name": "Imperium Coal",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:imperium_coal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:imperium_paxel",
+    "id": "mysticalagradditions:imperium_paxel",
+    "name": "Imperium Paxel",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:imperium_paxel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "mysticalagradditions:tertium_coal_block",
+    "id": "mysticalagradditions:tertium_coal_block",
+    "name": "Tertium Coal Block",
+    "display_mod": "mysticalagradditions",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "mysticalagradditions:tertium_coal_block"
+    }
+  }
+]

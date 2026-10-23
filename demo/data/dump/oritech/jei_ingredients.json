@@ -1,0 +1,4033 @@
+[
+  {
+    "type": "item_stack",
+    "uid": "oritech:electrum_block",
+    "id": "oritech:electrum_block",
+    "name": "Block of Electrum",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:electrum_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:diamond_paint",
+    "id": "oritech:diamond_paint",
+    "name": "Adamant Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:diamond_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:gold_gem",
+    "id": "oritech:gold_gem",
+    "name": "Gold Gem",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:gold_gem"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:assembler_block",
+    "id": "oritech:assembler_block",
+    "name": "Assembler",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:assembler_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_plating_block",
+    "id": "oritech:nickel_plating_block",
+    "name": "Nickel Reinforced Plating",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_plating_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:flux_gate",
+    "id": "oritech:flux_gate",
+    "name": "Flux Gate",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:flux_gate"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_tank_block",
+    "id": "oritech:small_tank_block",
+    "name": "Portable Tank",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_tank_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:laser_arm_block",
+    "id": "oritech:laser_arm_block",
+    "name": "Enderic Laser",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:laser_arm_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_nickel",
+    "id": "oritech:resource_node_nickel",
+    "name": "Nickel Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_nickel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:biosteel_ingot",
+    "id": "oritech:biosteel_ingot",
+    "name": "Biosteel Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:biosteel_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:dubios_container",
+    "id": "oritech:dubios_container",
+    "name": "Dubious Container",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:dubios_container"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:tech_button",
+    "id": "oritech:tech_button",
+    "name": "Industrial Button",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:tech_button"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:copper_nugget",
+    "id": "oritech:copper_nugget",
+    "name": "Copper Nugget",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:copper_nugget"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:target_designator",
+    "id": "oritech:target_designator",
+    "name": "Target Designator",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:target_designator"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_heat_pipe",
+    "id": "oritech:reactor_heat_pipe",
+    "name": "Reactor Heat Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_heat_pipe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_acceptor_addon",
+    "id": "oritech:machine_acceptor_addon",
+    "name": "Acceptor Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_acceptor_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_plating_stairs",
+    "id": "oritech:nickel_plating_stairs",
+    "name": "Nickel Reinforced Plating Stairs",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_plating_stairs"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:steel_block",
+    "id": "oritech:steel_block",
+    "name": "Block of Steel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:steel_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:atomic_forge_block",
+    "id": "oritech:atomic_forge_block",
+    "name": "Atomic Forge",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:atomic_forge_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:lava_generator_block",
+    "id": "oritech:lava_generator_block",
+    "name": "Lava Generator",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:lava_generator_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:large_storage_block",
+    "id": "oritech:large_storage_block",
+    "name": "Large Energy Storage",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:large_storage_block"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_biofuel",
+    "id": "oritech:still_biofuel",
+    "name": "Biofuel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_biofuel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:iron_gem",
+    "id": "oritech:iron_gem",
+    "name": "Iron Gem",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:iron_gem"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:promethium_pickaxe",
+    "id": "oritech:promethium_pickaxe",
+    "name": "Prometheum Pickaxe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:promethium_pickaxe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:energite_block",
+    "id": "oritech:energite_block",
+    "name": "Block of Energite",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:energite_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:ceiling_light",
+    "id": "oritech:ceiling_light",
+    "name": "Industrial Light",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:ceiling_light"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:coal_dust",
+    "id": "oritech:coal_dust",
+    "name": "Coal Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:coal_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:treefeller_block",
+    "id": "oritech:treefeller_block",
+    "name": "Tree Cutter",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:treefeller_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_yield_addon",
+    "id": "oritech:machine_yield_addon",
+    "name": "Yield Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_yield_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reinforced_carbon_sheet",
+    "id": "oritech:reinforced_carbon_sheet",
+    "name": "Reinforced Carbon Sheet",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reinforced_carbon_sheet"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fragment_forge_block",
+    "id": "oritech:fragment_forge_block",
+    "name": "Fragment Forge",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fragment_forge_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_silicon_wash_bucket",
+    "id": "oritech:still_silicon_wash_bucket",
+    "name": "Silicon Wash Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_silicon_wash_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:electrum_dust",
+    "id": "oritech:electrum_dust",
+    "name": "Electrum Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:electrum_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:chainsaw",
+    "id": "oritech:chainsaw",
+    "name": "Chainsaw",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:chainsaw"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:powered_furnace_block",
+    "id": "oritech:powered_furnace_block",
+    "name": "Powered Furnace",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:powered_furnace_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:duratium_dust",
+    "id": "oritech:duratium_dust",
+    "name": "Duratium Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:duratium_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:wrench",
+    "id": "oritech:wrench",
+    "name": "Pipe Wrench",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:wrench"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_molten_biosteel_bucket",
+    "id": "oritech:still_molten_biosteel_bucket",
+    "name": "Molten Biosteel Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_biosteel_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_molten_fluxite_bucket",
+    "id": "oritech:still_molten_fluxite_bucket",
+    "name": "Molten Fluxite Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_fluxite_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:duratium_block",
+    "id": "oritech:duratium_block",
+    "name": "Block of Duratium",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:duratium_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:uranium_gem",
+    "id": "oritech:uranium_gem",
+    "name": "Uranium Gem",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:uranium_gem"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:carbon_plating_block",
+    "id": "oritech:carbon_plating_block",
+    "name": "Carbon Plating Block",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:carbon_plating_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fuel_generator_block",
+    "id": "oritech:fuel_generator_block",
+    "name": "Fuel Generator",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fuel_generator_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_ingot",
+    "id": "oritech:nickel_ingot",
+    "name": "Nickel Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_dust",
+    "id": "oritech:nickel_dust",
+    "name": "Nickel Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:platinum_clump",
+    "id": "oritech:platinum_clump",
+    "name": "Platinum Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:platinum_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_gold_clump",
+    "id": "oritech:small_gold_clump",
+    "name": "Small Gold Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_gold_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:electric_mace",
+    "id": "oritech:electric_mace",
+    "name": "Electric Mace",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:electric_mace"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:advanced_computing_engine",
+    "id": "oritech:advanced_computing_engine",
+    "name": "Advanced Computing Engine",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:advanced_computing_engine"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:plastic_block",
+    "id": "oritech:plastic_block",
+    "name": "Block of Plastic",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:plastic_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:metal_girder_block",
+    "id": "oritech:metal_girder_block",
+    "name": "Industrial Support Girder",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:metal_girder_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_redstone_port",
+    "id": "oritech:reactor_redstone_port",
+    "name": "Reactor Redstone Port",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_redstone_port"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_coal",
+    "id": "oritech:resource_node_coal",
+    "name": "Coal Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_coal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_platinum_dust",
+    "id": "oritech:small_platinum_dust",
+    "name": "Small Platinum Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_platinum_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:centrifuge_block",
+    "id": "oritech:centrifuge_block",
+    "name": "Centrifuge",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:centrifuge_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:netherite_paint",
+    "id": "oritech:netherite_paint",
+    "name": "Netherite Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:netherite_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_platinum_block",
+    "id": "oritech:raw_platinum_block",
+    "name": "Block of Raw Platinum",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_platinum_block"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_strange_matter",
+    "id": "oritech:still_strange_matter",
+    "name": "Strange Matter",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_strange_matter"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:clay_catalyst_beads",
+    "id": "oritech:clay_catalyst_beads",
+    "name": "Clay Catalyst Beads",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:clay_catalyst_beads"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_naphtha_bucket",
+    "id": "oritech:still_naphtha_bucket",
+    "name": "Light Naphtha Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_naphtha_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:charger_block",
+    "id": "oritech:charger_block",
+    "name": "Equipment Charger",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:charger_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fluxite",
+    "id": "oritech:fluxite",
+    "name": "Fluxite",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fluxite"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:camo_paint",
+    "id": "oritech:camo_paint",
+    "name": "Camo Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:camo_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:gold_dust",
+    "id": "oritech:gold_dust",
+    "name": "Gold Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:gold_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:basic_battery",
+    "id": "oritech:basic_battery",
+    "name": "Basic Battery",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:basic_battery"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:wither_crop_block",
+    "id": "oritech:wither_crop_block",
+    "name": "Soul Flowers",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:wither_crop_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:biomass",
+    "id": "oritech:biomass",
+    "name": "Biomass",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:biomass"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:solid_biofuel",
+    "id": "oritech:solid_biofuel",
+    "name": "Solid Biofuel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:solid_biofuel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_heavy_oil_bucket",
+    "id": "oritech:still_heavy_oil_bucket",
+    "name": "Heavy Oil Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_heavy_oil_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_rod",
+    "id": "oritech:reactor_rod",
+    "name": "Single Reactor Rod",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_rod"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nuke",
+    "id": "oritech:nuke",
+    "name": "Manhattan Module",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nuke"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_diesel_bucket",
+    "id": "oritech:still_diesel_bucket",
+    "name": "Diesel Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_diesel_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fluxite_block",
+    "id": "oritech:fluxite_block",
+    "name": "Block of Fluxite",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fluxite_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_diamond",
+    "id": "oritech:resource_node_diamond",
+    "name": "Diamond Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_diamond"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_inventory_proxy_addon",
+    "id": "oritech:machine_inventory_proxy_addon",
+    "name": "Inventory Proxy Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_inventory_proxy_addon"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_molten_energite",
+    "id": "oritech:still_molten_energite",
+    "name": "Molten Energite",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_energite"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:energite_dust",
+    "id": "oritech:energite_dust",
+    "name": "Energite Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:energite_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_copper_clump",
+    "id": "oritech:small_copper_clump",
+    "name": "Small Copper Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_copper_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:sculk_paint",
+    "id": "oritech:sculk_paint",
+    "name": "Sculk Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:sculk_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:item_pipe_duct_block",
+    "id": "oritech:item_pipe_duct_block",
+    "name": "Item Pipe Duct",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:item_pipe_duct_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:destroyer_block",
+    "id": "oritech:destroyer_block",
+    "name": "Destroyer Block",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:destroyer_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_plating_stairs",
+    "id": "oritech:machine_plating_stairs",
+    "name": "Copper Reinforced Plating Stairs",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_plating_stairs"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_fuel",
+    "id": "oritech:still_fuel",
+    "name": "Turbofuel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_fuel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:orange_paint",
+    "id": "oritech:orange_paint",
+    "name": "Orange Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:orange_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_energy_port",
+    "id": "oritech:reactor_energy_port",
+    "name": "Reactor Energy Port",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_energy_port"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:exo_leggings",
+    "id": "oritech:exo_leggings",
+    "name": "Exo Leggings",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:exo_leggings"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_core_1",
+    "id": "oritech:machine_core_1",
+    "name": "Primitive Machine Core",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_core_1"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_core_6",
+    "id": "oritech:machine_core_6",
+    "name": "Ultra Machine Core",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_core_6"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_core_7",
+    "id": "oritech:machine_core_7",
+    "name": "Ultimate Machine Core",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_core_7"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_core_2",
+    "id": "oritech:machine_core_2",
+    "name": "Basic Machine Core",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_core_2"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_core_3",
+    "id": "oritech:machine_core_3",
+    "name": "Improved Machine Core",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_core_3"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_core_4",
+    "id": "oritech:machine_core_4",
+    "name": "Advanced Machine Core",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_core_4"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_core_5",
+    "id": "oritech:machine_core_5",
+    "name": "Elite Machine Core",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_core_5"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:bio_generator_block",
+    "id": "oritech:bio_generator_block",
+    "name": "Bio Generator",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:bio_generator_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_ultimate_addon",
+    "id": "oritech:machine_ultimate_addon",
+    "name": "Synergy Matrix Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_ultimate_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fertilizer_block",
+    "id": "oritech:fertilizer_block",
+    "name": "Fertilizer Block",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fertilizer_block"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_oil",
+    "id": "oritech:still_oil",
+    "name": "Oil",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_oil"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:prometheum_ingot",
+    "id": "oritech:prometheum_ingot",
+    "name": "Prometheum",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:prometheum_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_uranium",
+    "id": "oritech:raw_uranium",
+    "name": "Raw Uranium",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_uranium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:heisenberg_compensator",
+    "id": "oritech:heisenberg_compensator",
+    "name": "Heisenberg Compensator",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:heisenberg_compensator"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:crop_filter_addon",
+    "id": "oritech:crop_filter_addon",
+    "name": "Crop Filter Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:crop_filter_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_nickel_clump",
+    "id": "oritech:small_nickel_clump",
+    "name": "Small Nickel Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_nickel_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:uranium_crystal",
+    "id": "oritech:uranium_crystal",
+    "name": "Uranite Crystal",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:uranium_crystal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:tainted_refinery_block",
+    "id": "oritech:tainted_refinery_block",
+    "name": "Tainted Refinery",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:tainted_refinery_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:framed_fluid_pipe",
+    "id": "oritech:framed_fluid_pipe",
+    "name": "Framed Fluid Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:framed_fluid_pipe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:polymer_resin",
+    "id": "oritech:polymer_resin",
+    "name": "Polymer Resin",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:polymer_resin"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:platinum_gem",
+    "id": "oritech:platinum_gem",
+    "name": "Platinum Gem",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:platinum_gem"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:iron_plating_slab",
+    "id": "oritech:iron_plating_slab",
+    "name": "Iron Reinforced Plating Slab",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:iron_plating_slab"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:super_ai_chip",
+    "id": "oritech:super_ai_chip",
+    "name": "Super AI Chip",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:super_ai_chip"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_platinum",
+    "id": "oritech:resource_node_platinum",
+    "name": "Platinum Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_platinum"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:advanced_battery",
+    "id": "oritech:advanced_battery",
+    "name": "Advanced Battery",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:advanced_battery"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_iron_clump",
+    "id": "oritech:small_iron_clump",
+    "name": "Small Iron Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_iron_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:processing_unit",
+    "id": "oritech:processing_unit",
+    "name": "Processing Unit",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:processing_unit"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_combi_addon",
+    "id": "oritech:machine_combi_addon",
+    "name": "Heart of the Machine (Addon)",
+    "display_mod": "oritech",
+    "listed": false,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_combi_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_wall",
+    "id": "oritech:reactor_wall",
+    "name": "Reactor Wall",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_wall"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:enderic_compound",
+    "id": "oritech:enderic_compound",
+    "name": "Enderic Compound",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:enderic_compound"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:gold_clump",
+    "id": "oritech:gold_clump",
+    "name": "Gold Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:gold_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:plutonium_dust",
+    "id": "oritech:plutonium_dust",
+    "name": "Plutonium Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:plutonium_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_quad_rod",
+    "id": "oritech:reactor_quad_rod",
+    "name": "Reactor Quad Rod",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_quad_rod"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_reflector",
+    "id": "oritech:reactor_reflector",
+    "name": "Reactor Neutron Reflector",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_reflector"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:spawner_controller_block",
+    "id": "oritech:spawner_controller_block",
+    "name": "Spawner Controller",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:spawner_controller_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:foundry_block",
+    "id": "oritech:foundry_block",
+    "name": "Foundry",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:foundry_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:portable_laser",
+    "id": "oritech:portable_laser",
+    "name": "Enderic Railgun",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:portable_laser"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_uranium_dust",
+    "id": "oritech:small_uranium_dust",
+    "name": "Small Uranium Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_uranium_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:carbon_fibre_strands",
+    "id": "oritech:carbon_fibre_strands",
+    "name": "Carbon Fibre Strands",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:carbon_fibre_strands"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_silicon",
+    "id": "oritech:raw_silicon",
+    "name": "Raw Silicon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_silicon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:adamant_block",
+    "id": "oritech:adamant_block",
+    "name": "Block of Adamant",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:adamant_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:quartz_dust",
+    "id": "oritech:quartz_dust",
+    "name": "Quartz Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:quartz_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_fuel_port",
+    "id": "oritech:reactor_fuel_port",
+    "name": "Reactor Fuel Port",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_fuel_port"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:platinum_ingot",
+    "id": "oritech:platinum_ingot",
+    "name": "Platinum Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:platinum_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:iron_clump",
+    "id": "oritech:iron_clump",
+    "name": "Iron Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:iron_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:adamant_dust",
+    "id": "oritech:adamant_dust",
+    "name": "Adamant Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:adamant_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:industrial_paint",
+    "id": "oritech:industrial_paint",
+    "name": "Industrial Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:industrial_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_plating_slab",
+    "id": "oritech:nickel_plating_slab",
+    "name": "Nickel Reinforced Plating Slab",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_plating_slab"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:iron_plating_block",
+    "id": "oritech:iron_plating_block",
+    "name": "Iron Reinforced Plating",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:iron_plating_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_molten_energite_bucket",
+    "id": "oritech:still_molten_energite_bucket",
+    "name": "Molten Energite Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_energite_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:spawner_cage_block",
+    "id": "oritech:spawner_cage_block",
+    "name": "Spawner Cage",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:spawner_cage_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:refinery_block",
+    "id": "oritech:refinery_block",
+    "name": "Refinery",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:refinery_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:motor",
+    "id": "oritech:motor",
+    "name": "Motor",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:motor"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_burst_addon",
+    "id": "oritech:machine_burst_addon",
+    "name": "Burst Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_burst_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:industrial_glass_block",
+    "id": "oritech:industrial_glass_block",
+    "name": "Industrial Glass",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:industrial_glass_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:framed_item_pipe",
+    "id": "oritech:framed_item_pipe",
+    "name": "Framed Item Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:framed_item_pipe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:ceiling_light_hanging",
+    "id": "oritech:ceiling_light_hanging",
+    "name": "Hanging Light",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:ceiling_light_hanging"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:electrum_ingot",
+    "id": "oritech:electrum_ingot",
+    "name": "Electrum Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:electrum_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:metal_beam_block",
+    "id": "oritech:metal_beam_block",
+    "name": "Industrial Support Beam",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:metal_beam_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:accelerator_motor",
+    "id": "oritech:accelerator_motor",
+    "name": "Particle Accelerator Linear Motor",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:accelerator_motor"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:carbon_plating_stairs",
+    "id": "oritech:carbon_plating_stairs",
+    "name": "Carbon Reinforced Plating Stairs",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:carbon_plating_stairs"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:redstone_paint",
+    "id": "oritech:redstone_paint",
+    "name": "Redstone Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:redstone_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:cooler_block",
+    "id": "oritech:cooler_block",
+    "name": "Industrial Chiller",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:cooler_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:uranium_pellet",
+    "id": "oritech:uranium_pellet",
+    "name": "Uranium Pellet",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:uranium_pellet"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:item_pipe",
+    "id": "oritech:item_pipe",
+    "name": "Opaque Item Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:item_pipe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:shrinker_block",
+    "id": "oritech:shrinker_block",
+    "name": "Addon Splicer",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:shrinker_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:black_hole_block",
+    "id": "oritech:black_hole_block",
+    "name": "Black Hole",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:black_hole_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:biosteel_block",
+    "id": "oritech:biosteel_block",
+    "name": "Block of Biosteel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:biosteel_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:simple_augment_station",
+    "id": "oritech:simple_augment_station",
+    "name": "Cybernetic Research Station",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:simple_augment_station"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_platinum",
+    "id": "oritech:raw_platinum",
+    "name": "Raw Platinum",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_platinum"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:silicon_wafer",
+    "id": "oritech:silicon_wafer",
+    "name": "Silicon Wafer",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:silicon_wafer"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:copper_dust",
+    "id": "oritech:copper_dust",
+    "name": "Copper Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:copper_dust"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_naphtha",
+    "id": "oritech:still_naphtha",
+    "name": "Light Naphtha",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_naphtha"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_silk_touch_addon",
+    "id": "oritech:machine_silk_touch_addon",
+    "name": "Silk Touch Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_silk_touch_addon"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_heavy_oil",
+    "id": "oritech:still_heavy_oil",
+    "name": "Heavy Oil",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_heavy_oil"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:hand_drill",
+    "id": "oritech:hand_drill",
+    "name": "Hand Drill",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:hand_drill"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:accelerator_controller",
+    "id": "oritech:accelerator_controller",
+    "name": "Particle Accelerator",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:accelerator_controller"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_steam",
+    "id": "oritech:still_steam",
+    "name": "Steam",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_steam"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_uranium",
+    "id": "oritech:resource_node_uranium",
+    "name": "Uranium Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_uranium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_sulfuric_acid_bucket",
+    "id": "oritech:still_sulfuric_acid_bucket",
+    "name": "Sulfuric Acid Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_sulfuric_acid_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:packed_wheat",
+    "id": "oritech:packed_wheat",
+    "name": "Packed Wheat",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:packed_wheat"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:copper_gem",
+    "id": "oritech:copper_gem",
+    "name": "Copper Gem",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:copper_gem"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:biomass_block",
+    "id": "oritech:biomass_block",
+    "name": "Block of Biomass",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:biomass_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:item_filter_block",
+    "id": "oritech:item_filter_block",
+    "name": "Item Filter",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:item_filter_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:framed_superconductor",
+    "id": "oritech:framed_superconductor",
+    "name": "Framed Superconductor",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:framed_superconductor"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:exo_chestplate",
+    "id": "oritech:exo_chestplate",
+    "name": "Exo Chestplate",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:exo_chestplate"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:steel_dust",
+    "id": "oritech:steel_dust",
+    "name": "Steel Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:steel_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_sheol_fire_bucket",
+    "id": "oritech:still_sheol_fire_bucket",
+    "name": "Sheol Fire Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_sheol_fire_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_storage_block",
+    "id": "oritech:small_storage_block",
+    "name": "Portable Energy Storage",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_storage_block",
+      "components": "{\"oritech:energy\":1000000L}"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_copper_dust",
+    "id": "oritech:small_copper_dust",
+    "name": "Small Copper Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_copper_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:duratium_ingot",
+    "id": "oritech:duratium_ingot",
+    "name": "Duratium Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:duratium_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:ion_thruster",
+    "id": "oritech:ion_thruster",
+    "name": "Ion Thruster",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:ion_thruster"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:promethium_axe",
+    "id": "oritech:promethium_axe",
+    "name": "Prometheum Battleaxe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:promethium_axe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:iron_dust",
+    "id": "oritech:iron_dust",
+    "name": "Iron Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:iron_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_redstone_addon",
+    "id": "oritech:machine_redstone_addon",
+    "name": "Control Unit Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_redstone_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:tech_door",
+    "id": "oritech:tech_door",
+    "name": "Industrial Door",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:tech_door"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_nickel",
+    "id": "oritech:raw_nickel",
+    "name": "Raw Nickel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_nickel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:hangar_door",
+    "id": "oritech:hangar_door",
+    "name": "Industrial Hangar Door",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:hangar_door"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_block",
+    "id": "oritech:nickel_block",
+    "name": "Block of Nickel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:jetpack_elytra",
+    "id": "oritech:jetpack_elytra",
+    "name": "Boosted Elytra",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:jetpack_elytra"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:particle_collector_block",
+    "id": "oritech:particle_collector_block",
+    "name": "Tachyon Absorber",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:particle_collector_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_plutonium_dust",
+    "id": "oritech:small_plutonium_dust",
+    "name": "Small Plutonium Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_plutonium_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:steel_ingot",
+    "id": "oritech:steel_ingot",
+    "name": "Steel Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:steel_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_gold_dust",
+    "id": "oritech:small_gold_dust",
+    "name": "Small Gold Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_gold_dust"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_molten_fluxite",
+    "id": "oritech:still_molten_fluxite",
+    "name": "Molten Fluxite",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_fluxite"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:energy_pipe",
+    "id": "oritech:energy_pipe",
+    "name": "Energy Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:energy_pipe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:power_pole_block",
+    "id": "oritech:power_pole_block",
+    "name": "Energy Transmission Pole",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:power_pole_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:deepslate_nickel_ore",
+    "id": "oritech:deepslate_nickel_ore",
+    "name": "Deepslate Nickel Ore",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:deepslate_nickel_ore"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:tech_lever",
+    "id": "oritech:tech_lever",
+    "name": "Industrial Lever",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:tech_lever"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:jetpack",
+    "id": "oritech:jetpack",
+    "name": "Jetpack",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:jetpack"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_mineral_slurry_bucket",
+    "id": "oritech:still_mineral_slurry_bucket",
+    "name": "Mineral Slurry Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_mineral_slurry_bucket"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_molten_duratium",
+    "id": "oritech:still_molten_duratium",
+    "name": "Molten Duratium",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_duratium"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:unholy_intelligence",
+    "id": "oritech:unholy_intelligence",
+    "name": "Unholy Intelligence",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:unholy_intelligence"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_plating_slab",
+    "id": "oritech:machine_plating_slab",
+    "name": "Copper Reinforced Plating Slab",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_plating_slab"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:pulverizer_block",
+    "id": "oritech:pulverizer_block",
+    "name": "Pulverizer",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:pulverizer_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_uranium_block",
+    "id": "oritech:raw_uranium_block",
+    "name": "Block of Raw Uranium",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_uranium_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:accelerator_ring",
+    "id": "oritech:accelerator_ring",
+    "name": "Particle Accelerator Guide Ring",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:accelerator_ring"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_oil_bucket",
+    "id": "oritech:still_oil_bucket",
+    "name": "Crude Oil Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_oil_bucket"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_sulfuric_acid",
+    "id": "oritech:still_sulfuric_acid",
+    "name": "Sulfuric Acid",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_sulfuric_acid"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:uranium_dust",
+    "id": "oritech:uranium_dust",
+    "name": "Uranium Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:uranium_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:big_solar_panel_block",
+    "id": "oritech:big_solar_panel_block",
+    "name": "Big Solar Panel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:big_solar_panel_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:energite_ingot",
+    "id": "oritech:energite_ingot",
+    "name": "Energite Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:energite_ingot"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:jetpack_exo_elytra",
+    "id": "oritech:jetpack_exo_elytra",
+    "name": "Boosted Exo Elytra",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:jetpack_exo_elytra"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_plating_pressure_plate",
+    "id": "oritech:machine_plating_pressure_plate",
+    "name": "Copper Reinforced Plating Pressure Plate",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_plating_pressure_plate"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_fluid_addon",
+    "id": "oritech:machine_fluid_addon",
+    "name": "Fluid Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_fluid_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:creative_tank_block",
+    "id": "oritech:creative_tank_block",
+    "name": "Creative Tank",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:creative_tank_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_capacitor_addon",
+    "id": "oritech:machine_capacitor_addon",
+    "name": "Capacitor Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_capacitor_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:plutonium_pellet",
+    "id": "oritech:plutonium_pellet",
+    "name": "Plutonium Pellet",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:plutonium_pellet"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:energy_pipe_duct_block",
+    "id": "oritech:energy_pipe_duct_block",
+    "name": "Energy Pipe Duct",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:energy_pipe_duct_block"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_mineral_slurry",
+    "id": "oritech:still_mineral_slurry",
+    "name": "Mineral Slurry",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_mineral_slurry"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:steam_boiler_addon",
+    "id": "oritech:steam_boiler_addon",
+    "name": "Steam Boiler Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:steam_boiler_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_controller",
+    "id": "oritech:reactor_controller",
+    "name": "Nuclear Reactor Controller",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_controller"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_biopolymer",
+    "id": "oritech:raw_biopolymer",
+    "name": "Raw Biopolymer",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_biopolymer"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:platinum_dust",
+    "id": "oritech:platinum_dust",
+    "name": "Platinum Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:platinum_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:drone_port_block",
+    "id": "oritech:drone_port_block",
+    "name": "Drone Port",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:drone_port_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:placer_block",
+    "id": "oritech:placer_block",
+    "name": "Placer Block",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:placer_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_molten_duratium_bucket",
+    "id": "oritech:still_molten_duratium_bucket",
+    "name": "Molten Duratium Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_duratium_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_fuel_bucket",
+    "id": "oritech:still_fuel_bucket",
+    "name": "Turbofuel Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_fuel_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:capacitor_addon_extender",
+    "id": "oritech:capacitor_addon_extender",
+    "name": "Power Bank Addon Extender",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:capacitor_addon_extender"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:low_yield_nuke",
+    "id": "oritech:low_yield_nuke",
+    "name": "Low-Yield Nuclear Explosion Device",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:low_yield_nuke"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:exo_helmet",
+    "id": "oritech:exo_helmet",
+    "name": "Exo Helmet",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:exo_helmet"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:silicon_block",
+    "id": "oritech:silicon_block",
+    "name": "Block of Silicon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:silicon_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:endstone_platinum_ore",
+    "id": "oritech:endstone_platinum_ore",
+    "name": "Endstone Platinum Ore",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:endstone_platinum_ore"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_diesel",
+    "id": "oritech:still_diesel",
+    "name": "Diesel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_diesel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:white_paint",
+    "id": "oritech:white_paint",
+    "name": "White Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:white_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_platinum_clump",
+    "id": "oritech:small_platinum_clump",
+    "name": "Small Platinum Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_platinum_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:exo_jetpack",
+    "id": "oritech:exo_jetpack",
+    "name": "Exo Jetpack",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:exo_jetpack"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:carbon_plating_slab",
+    "id": "oritech:carbon_plating_slab",
+    "name": "Carbon Reinforced Plating Slab",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:carbon_plating_slab"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_copper",
+    "id": "oritech:resource_node_copper",
+    "name": "Copper Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_copper"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:pipe_booster_block",
+    "id": "oritech:pipe_booster_block",
+    "name": "Pipe Booster",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:pipe_booster_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:raw_nickel_block",
+    "id": "oritech:raw_nickel_block",
+    "name": "Block of Raw Nickel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:raw_nickel_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:accelerator_sensor",
+    "id": "oritech:accelerator_sensor",
+    "name": "Particle Accelerator Sensor",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:accelerator_sensor"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:iron_plating_stairs",
+    "id": "oritech:iron_plating_stairs",
+    "name": "Iron Reinforced Plating Stairs",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:iron_plating_stairs"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:creative_storage_block",
+    "id": "oritech:creative_storage_block",
+    "name": "Creative Energy Storage",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:creative_storage_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:enderic_lens",
+    "id": "oritech:enderic_lens",
+    "name": "Enderic Lens",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:enderic_lens"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_molten_biosteel",
+    "id": "oritech:still_molten_biosteel",
+    "name": "Molten Biosteel",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_biosteel"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:plastic_sheet",
+    "id": "oritech:plastic_sheet",
+    "name": "Plastic Sheet",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:plastic_sheet"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_sheol_fire",
+    "id": "oritech:still_sheol_fire",
+    "name": "Sheol Fire",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_sheol_fire"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fluxite_paint",
+    "id": "oritech:fluxite_paint",
+    "name": "Fluxite Machine Paint",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fluxite_paint"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_plating_block",
+    "id": "oritech:machine_plating_block",
+    "name": "Copper Reinforced Plating",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_plating_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:uranium_dust_block",
+    "id": "oritech:uranium_dust_block",
+    "name": "Block of Uranium",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:uranium_dust_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:deepslate_platinum_ore",
+    "id": "oritech:deepslate_platinum_ore",
+    "name": "Deepslate Platinum Ore",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:deepslate_platinum_ore"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_biofuel_bucket",
+    "id": "oritech:still_biofuel_bucket",
+    "name": "Biofuel Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_biofuel_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_processing_addon",
+    "id": "oritech:machine_processing_addon",
+    "name": "Auxiliary Processing Chamber Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_processing_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_nugget",
+    "id": "oritech:nickel_nugget",
+    "name": "Nickel Nugget",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_nugget"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_double_rod",
+    "id": "oritech:reactor_double_rod",
+    "name": "Reactor Double Rod",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_double_rod"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:basic_generator_block",
+    "id": "oritech:basic_generator_block",
+    "name": "Basic Generator",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:basic_generator_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fluid_pipe",
+    "id": "oritech:fluid_pipe",
+    "name": "Fluid Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fluid_pipe"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_molten_adamant",
+    "id": "oritech:still_molten_adamant",
+    "name": "Molten Adamant",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_adamant"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:weed_killer",
+    "id": "oritech:weed_killer",
+    "name": "Weed Killer",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:weed_killer"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:framed_energy_pipe",
+    "id": "oritech:framed_energy_pipe",
+    "name": "Framed Energy Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:framed_energy_pipe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_ore",
+    "id": "oritech:nickel_ore",
+    "name": "Nickel Ore",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_ore"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:platinum_block",
+    "id": "oritech:platinum_block",
+    "name": "Block of Platinum",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:platinum_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_iron",
+    "id": "oritech:resource_node_iron",
+    "name": "Iron Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_iron"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:carbon_plating_pressure_plate",
+    "id": "oritech:carbon_plating_pressure_plate",
+    "name": "Carbon Reinforced Plating Pressure Plate",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:carbon_plating_pressure_plate"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_plating_pressure_plate",
+    "id": "oritech:nickel_plating_pressure_plate",
+    "name": "Nickel Reinforced Plating Pressure Plate",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_plating_pressure_plate"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:silicon",
+    "id": "oritech:silicon",
+    "name": "Silicon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:silicon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:arcane_augment_station",
+    "id": "oritech:arcane_augment_station",
+    "name": "Arcane Research Station",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:arcane_augment_station"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:copper_clump",
+    "id": "oritech:copper_clump",
+    "name": "Copper Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:copper_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_absorber_port",
+    "id": "oritech:reactor_absorber_port",
+    "name": "Reactor Coolant Absorber Port",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_absorber_port"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_extender",
+    "id": "oritech:machine_extender",
+    "name": "Machine Addon Extender",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_extender"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:exo_boots",
+    "id": "oritech:exo_boots",
+    "name": "Exo Boots",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:exo_boots"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_gold",
+    "id": "oritech:resource_node_gold",
+    "name": "Gold Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_gold"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_clump",
+    "id": "oritech:nickel_clump",
+    "name": "Nickel Clump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_clump"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_speed_addon",
+    "id": "oritech:machine_speed_addon",
+    "name": "Speed Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_speed_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:platinum_nugget",
+    "id": "oritech:platinum_nugget",
+    "name": "Platinum Nugget",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:platinum_nugget"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:banana",
+    "id": "oritech:banana",
+    "name": "Banana",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:banana"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:deep_drill_block",
+    "id": "oritech:deep_drill_block",
+    "name": "Bedrock Extractor",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:deep_drill_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_efficiency_addon",
+    "id": "oritech:machine_efficiency_addon",
+    "name": "Efficiency Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_efficiency_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:biosteel_dust",
+    "id": "oritech:biosteel_dust",
+    "name": "Biosteel Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:biosteel_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_redstone",
+    "id": "oritech:resource_node_redstone",
+    "name": "Redstone Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_redstone"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_nickel_dust",
+    "id": "oritech:small_nickel_dust",
+    "name": "Small Nickel Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_nickel_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:enchantment_catalyst_block",
+    "id": "oritech:enchantment_catalyst_block",
+    "name": "Arcane Catalyst",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:enchantment_catalyst_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:enchanter_block",
+    "id": "oritech:enchanter_block",
+    "name": "Stabilized Enchanter",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:enchanter_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_condenser",
+    "id": "oritech:reactor_condenser",
+    "name": "Reactor Heat Absorber",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_condenser"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:transparent_item_pipe",
+    "id": "oritech:transparent_item_pipe",
+    "name": "Transparent Item Pipe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:transparent_item_pipe"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:superconductor_duct_block",
+    "id": "oritech:superconductor_duct_block",
+    "name": "Superconductor Duct",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:superconductor_duct_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:magnetic_coil",
+    "id": "oritech:magnetic_coil",
+    "name": "Magnetic Coil",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:magnetic_coil"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:refinery_module_block",
+    "id": "oritech:refinery_module_block",
+    "name": "Refinery Chamber Module",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:refinery_module_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_iron_dust",
+    "id": "oritech:small_iron_dust",
+    "name": "Small Iron Dust",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_iron_dust"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:fluid_pipe_duct_block",
+    "id": "oritech:fluid_pipe_duct_block",
+    "name": "Fluid Pipe Duct",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:fluid_pipe_duct_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_uranium_pellet",
+    "id": "oritech:small_uranium_pellet",
+    "name": "Small Uranium Pellet",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_uranium_pellet"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:adamant_ingot",
+    "id": "oritech:adamant_ingot",
+    "name": "Adamant Ingot",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:adamant_ingot"
+    }
+  },
+  {
+    "type": "fluid_stack",
+    "uid": "fluid:oritech:still_silicon_wash",
+    "id": "oritech:still_silicon_wash",
+    "name": "Silicon Wash",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_silicon_wash"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:quarry_addon",
+    "id": "oritech:quarry_addon",
+    "name": "Quarry Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:quarry_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:reactor_vent",
+    "id": "oritech:reactor_vent",
+    "name": "Reactor Heat Vent",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:reactor_vent"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:superconductor",
+    "id": "oritech:superconductor",
+    "name": "Superconductor",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:superconductor"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:pump_block",
+    "id": "oritech:pump_block",
+    "name": "Pump",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:pump_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:nickel_gem",
+    "id": "oritech:nickel_gem",
+    "name": "Nickel Gem",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:nickel_gem"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:steam_engine_block",
+    "id": "oritech:steam_engine_block",
+    "name": "Steam Engine",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:steam_engine_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:iron_plating_pressure_plate",
+    "id": "oritech:iron_plating_pressure_plate",
+    "name": "Iron Reinforced Plating Pressure Plate",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:iron_plating_pressure_plate"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_lapis",
+    "id": "oritech:resource_node_lapis",
+    "name": "Lapis Lazuli Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_lapis"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:unstable_container",
+    "id": "oritech:unstable_container",
+    "name": "Schrödinger's Safe",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:unstable_container"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_frame_block",
+    "id": "oritech:machine_frame_block",
+    "name": "Machine Frame",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_frame_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_steam_bucket",
+    "id": "oritech:still_steam_bucket",
+    "name": "Steam Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_steam_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:deepslate_uranium_ore",
+    "id": "oritech:deepslate_uranium_ore",
+    "name": "Deepslate Uranium Ore",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": false,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:deepslate_uranium_ore"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_strange_matter_bucket",
+    "id": "oritech:still_strange_matter_bucket",
+    "name": "Strange Matter Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_strange_matter_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:overcharged_crystal",
+    "id": "oritech:overcharged_crystal",
+    "name": "Overcharged Crystal",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:overcharged_crystal"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:augment_application_block",
+    "id": "oritech:augment_application_block",
+    "name": "Cybernetic Augmentation Center",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:augment_application_block"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:machine_hunter_addon",
+    "id": "oritech:machine_hunter_addon",
+    "name": "Hunter Addon",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:machine_hunter_addon"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:still_molten_adamant_bucket",
+    "id": "oritech:still_molten_adamant_bucket",
+    "name": "Molten Adamant Bucket",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:still_molten_adamant_bucket"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:advanced_augment_station",
+    "id": "oritech:advanced_augment_station",
+    "name": "Quantum Research Station",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:advanced_augment_station"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:resource_node_emerald",
+    "id": "oritech:resource_node_emerald",
+    "name": "Emerald Resource Node",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:resource_node_emerald"
+    }
+  },
+  {
+    "type": "item_stack",
+    "uid": "oritech:small_plutonium_pellet",
+    "id": "oritech:small_plutonium_pellet",
+    "name": "Small Plutonium Pellet",
+    "display_mod": "oritech",
+    "listed": true,
+    "visible": true,
+    "hidden_by_config": [],
+    "json": {
+      "id": "oritech:small_plutonium_pellet"
+    }
+  }
+]
