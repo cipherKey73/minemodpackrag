@@ -36,7 +36,14 @@ PFX = f"{PACK['pack_id']}@{PACK['pack_version']}|"
 SOURCES = Path(PACK["sources_dir"])
 EMBED_MODEL = "Qwen/Qwen3-Embedding-0.6B"
 CFG = yaml.safe_load(open(Path(__file__).with_name("retrieval_config.yaml"), encoding="utf-8"))
+# 실험용 덮어쓰기: --set entry.k_find=30 (여러 번 가능). 파일은 그대로 두고 이번 실행만 바꾼다
+for _i, _a in enumerate(sys.argv):
+    if _a == "--set":
+        _k, _v = sys.argv[_i + 1].split("=", 1)
+        _sec, _key = _k.split(".", 1)
+        CFG[_sec][_key] = yaml.safe_load(_v)
 K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"], CFG["entry"]["vec_walk"]
+K_MOD, THETA_MOD = CFG["entry"].get("k_mod", 0), CFG["entry"].get("theta_mod", 0.0)
 MAX_HOPS, H_EDGE = CFG["walk"]["max_hops"], CFG["walk"]["h_edge"]
 MAX_NODES = CFG["walk"]["max_nodes"]       # 안전 상한 (허브 규칙이 먼저 거른다)
 MAX_CHUNKS = CFG["walk"]["max_chunks"]     # 답변 LLM 에 넣을 근거 청크 상한
@@ -92,17 +99,17 @@ class Chunks:
             return self.all_V[self.row[c["hash"]]]
         return None
 
-    def search(self, model, q, namespaces=None):
+    def search(self, model, q, namespaces=None, k=None, theta=None):
+        k, theta = k or K_FIND, THETA_FIND if theta is None else theta
         qv = model.encode([q], normalize_embeddings=True, prompt_name="query")[0]
         s = self.V @ qv
         if namespaces:
-            s = s.copy()
-            for i, cid in enumerate(self.vec_ids):
-                if ns_of(cid) not in namespaces:
-                    s[i] = -1
-        order = np.argsort(-s)[:K_FIND]
-        hits = [(self.vec_ids[i], round(float(s[i]), 3)) for i in order]
-        nodes = sorted({n for cid, sc in hits if sc >= THETA_FIND for n in self.by_id[cid]["node_ids"]})
+            if not hasattr(self, "ns"):
+                self.ns = np.array([ns_of(cid) for cid in self.vec_ids])
+            s = np.where(np.isin(self.ns, list(namespaces)), s, -1)
+        order = np.argsort(-s)[:k]
+        hits = [(self.vec_ids[i], round(float(s[i]), 3)) for i in order if s[i] > -1]
+        nodes = list(dict.fromkeys(n for cid, sc in hits if sc >= theta for n in self.by_id[cid]["node_ids"]))
         return hits, nodes
 
 
@@ -717,6 +724,10 @@ def _ask(q, chunks, llm, model, N):
             return r
         qe = prep["question_en"]
         hits, vec_start = chunks.search(model, qe)   # 모드로 거르지 않음 (검토 의견, 2026-10-23 승인)
+        if nss and K_MOD:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
+            mh, mn = chunks.search(model, qe, nss, k=K_MOD, theta=THETA_MOD)
+            log.append(f"entry(mod vector): {[(short(c), s) for c, s in mh]}")
+            vec_start += [n for n in mn if n not in vec_start]
         log.append(f"entry(name): {[short(n) for n in name_start]}")
         log.append(f"entry(vector): {[(short(c), s) for c, s in hits]}")
         start = list(dict.fromkeys(name_start + vec_start))
