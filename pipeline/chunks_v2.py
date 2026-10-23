@@ -131,8 +131,7 @@ def data_file_chunks(g, emit):
     for nid, (labels, props) in g.nodes.items():
         if "PackDataFile" in labels and props.get("active") is not False:
             rec = record(props)
-            head = f"[{rec['winner']}] {rec['path']} active={rec.get('active')}
-"
+            head = f"[{rec['winner']}] {rec['path']} active={rec.get('active')}\n"
             yield emit("PackDataFile", nid, [nid], head + json.dumps(rec.get("json"), ensure_ascii=False), rec["winner"])
 
 
