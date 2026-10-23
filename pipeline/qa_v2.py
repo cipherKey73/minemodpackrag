@@ -81,7 +81,14 @@ class Chunks:
                if c["kind"] in ENTRY_KINDS and c.get("embed", True) and c["hash"] in row]
         self.vec_ids = ids
         self.V = V[[row[self.by_id[c]["hash"]] for c in ids]]
+        self.all_V, self.row = V, row   # 이웃 순위(k_e)용: 임베딩된 모든 청크
         print(f"청크 {len(self.by_id):,}, 입구 벡터 {len(ids):,}")
+
+    def node_vec(self, nid):
+        c = self.by_node.get(nid)
+        if c and c.get("embed", True) and c["hash"] in self.row:
+            return self.all_V[self.row[c["hash"]]]
+        return None
 
     def search(self, model, q, namespaces=None):
         qv = model.encode([q], normalize_embeddings=True, prompt_name="query")[0]
@@ -137,6 +144,92 @@ def walk(start, namespaces):
                 nxt.append(tgt)
         frontier = nxt
     return sorted(seen), paths
+
+
+# ------------------------------------------------------------------ 관계 의미로 따라가기 (설계 ③, 2026-10-23 시험 적용)
+# 간선 의미 시트 data/edge_semantics/edge_semantics_v2_draft.csv (draft + user_written) 를 그대로 쓴다.
+# (출발 라벨, 관계, 방향) 의 의미 문장과 질문의 유사도 >= THETA_EDGE 인 관계만 따라간다. 규칙 1(fields.*)은 기본 제외.
+# 이웃이 N_ALL 개를 넘는 (노드, 관계) 묶음은 이웃 청크 벡터의 질문 유사도 상위 K_E 개만 + "N개 중 K_E개" 기록
+EDGE_SCORE = "--edge-score" in sys.argv
+THETA_EDGE, H_EDGE, N_ALL, K_E = 0.4, 3, 100, 10      # 설계 부록 retrieval_config 초기값
+EDGE_SHEET = Path(PACK["extracted_dir"]).parent / "edge_semantics" / "edge_semantics_v2_draft.csv"
+_EDGES = None
+
+
+def edge_table(model):
+    """(출발 라벨, 관계, 방향) -> (의미 벡터, status, 의미 문장)"""
+    global _EDGES
+    if _EDGES is None:
+        import csv
+        rows = [r for r in csv.DictReader(open(EDGE_SHEET, encoding="utf-8-sig"))
+                if r["meaning"].strip() and not r["relation"].startswith("fields.")]
+        V = model.encode([r["meaning"] for r in rows], normalize_embeddings=True, convert_to_numpy=True)
+        _EDGES = {(r["start_label"], r["relation"], r["direction"]): (v, r["status"], r["meaning"])
+                  for r, v in zip(rows, V)}
+    return _EDGES
+
+
+def _edge(labels, rel, out, E):
+    d = "outgoing" if out else "incoming"
+    for l in labels:
+        if (l, rel, d) in E:
+            return E[(l, rel, d)]
+    return None
+
+
+def walk_edges(start, namespaces, qv, chunks, log):
+    from pipeline.step4_embed import load_model  # noqa: F401  (모델은 이미 올라가 있음)
+    E = edge_table(_MODEL)
+    rels = sorted({k[1] for k in E} | {"ingredients"})
+    seen, frontier, paths, used = set(start), list(start), [], {}
+    for hop in range(1, H_EDGE + 1):
+        if not frontier or len(seen) >= MAX_NODES:
+            break
+        rows = run("MATCH (a:Node)-[r]-(b:Node) WHERE a.node_id IN $ids AND type(r) IN $types "
+                   "OPTIONAL MATCH (b:JeiSlotList)-[r2]-(c:Node) WHERE type(r2) IN $slot AND c <> a "
+                   "AND (type(r) = 'ingredients') <> (type(r2) = 'ingredients') "
+                   "RETURN a.node_id AS a, [l IN labels(a) WHERE l <> 'Node'] AS la, type(r) AS rel, "
+                   "startNode(r) = a AS out, b.node_id AS b, b:JeiSlotList AS slot, c.node_id AS c, "
+                   "type(r2) AS rel2, startNode(r2) = b AS out2 LIMIT 50000",
+                   ids=frontier, types=rels, slot=SLOT_RELS)
+        groups = {}
+        for r in rows:
+            if r["slot"]:
+                if r["c"] is None:
+                    continue
+                e = _edge(["JeiSlotList"], r["rel2"], r["out2"], E)
+                tgt, how = r["c"], f"-{r['rel']}-[slots]-{r['rel2']}-"
+            else:
+                e = _edge(r["la"], r["rel"], r["out"], E)
+                tgt, how = r["b"], f"-{r['rel']}-" if r["out"] else f"<-{r['rel']}-"
+            if e is None:
+                continue
+            sc = float(e[0] @ qv)
+            used[how] = (round(sc, 3), e[1])
+            if sc < THETA_EDGE:
+                continue
+            groups.setdefault((r["a"], how), set()).add(tgt)
+        nxt = []
+        for (a, how), tgts in groups.items():
+            tgts = [t for t in tgts if t not in seen]
+            if len(tgts) > N_ALL:
+                scored = sorted(tgts, key=lambda t: -(float(chunks.node_vec(t) @ qv) if chunks.node_vec(t) is not None else -1))
+                paths.append(f"[{hop}] {short(a)} {how} {len(tgts)}개 중 {K_E}개")
+                tgts = scored[:K_E]
+            for t in tgts:
+                if len(seen) >= MAX_NODES:
+                    break
+                seen.add(t)
+                paths.append(f"[{hop}] {short(a)} {how} {short(t)}")
+                if not namespaces or ns_of(t) in namespaces or short(t).startswith(("class:", "method:")):
+                    nxt.append(t)
+        frontier = nxt
+    log.append("edges: " + ", ".join(f"{h} {sc}{'' if st == 'user_written' else '(d)'}" for h, (sc, st) in
+                                     sorted(used.items(), key=lambda x: -x[1][0])[:15]))
+    return sorted(seen), paths
+
+
+_MODEL = None
 
 
 # ------------------------------------------------------------------ 코드 도구
@@ -355,13 +448,13 @@ def format_list(groups):
 def main():
     from pipeline.name_resolve import Names
     from pipeline.step4_embed import load_model
-    args = [a for a in sys.argv[2:] if a != "--serial-tools"]
+    args = [a for a in sys.argv[2:] if a not in ("--serial-tools", "--edge-score")]
     # --model 이름: 답변·준비 LLM 을 바꿔 비교 (기본은 .env 의 GMS_MODEL)
     if "--model" in args:
         k = args.index("--model")
         qa_min.MODEL = args[k + 1]
         del args[k:k + 2]
-    out_name = f"qa_v2_results_{qa_min.MODEL}{'_serial' if SERIAL_TOOLS else ''}.json"
+    out_name = f"qa_v2_results_{qa_min.MODEL}{'_serial' if SERIAL_TOOLS else ''}{'_edge' if EDGE_SCORE else ''}.json"
     if args and args[0] == "--file":
         qs = [l.strip() for l in open(args[1], encoding="utf-8") if l.strip() and not l.startswith(("[", "검증"))]
     else:
@@ -384,6 +477,8 @@ def main():
                 LLM_STATS["completion_tokens"] += resp.usage.completion_tokens
     llm.chat.completions.create = counted
     model = load_model(EMBED_MODEL)
+    global _MODEL
+    _MODEL = model
     N = Names(model=model)
     # v2 의 Mod 노드 ID 는 팩 접두어가 붙어 있다 -> 모드 사전 키를 접두어 없는 모드 ID 로
     for k in list(N.mods):
@@ -544,7 +639,11 @@ def _ask(q, chunks, llm, model, N):
                  "list": groups, "start_nodes": [short(n) for n in (name_start or vec_start)], "log": log}
             print(json.dumps({k: r[k] for k in ("question", "answer")}, ensure_ascii=False, indent=1)[:3000], flush=True)
             return r
-        reached, paths = walk(start, nss)
+        if EDGE_SCORE:
+            qv = model.encode([qe], normalize_embeddings=True, prompt_name="query")[0]
+            reached, paths = walk_edges(start, nss, qv, chunks, log)
+        else:
+            reached, paths = walk(start, nss)
         collected = {}
         for n in reached:
             c = chunks.by_node.get(n)
