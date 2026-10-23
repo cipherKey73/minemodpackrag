@@ -17,7 +17,8 @@ import torch
 from pipeline.step4_embed import MAX_SEQ, load_model, tag
 
 MODEL = "Qwen/Qwen3-Embedding-0.6B"
-SAVE_EVERY = 300   # 묶음 수
+SAVE_EVERY = 50    # 묶음 수
+FALLBACK_SEQ = [4096, 2048]   # GPU 메모리가 모자라면 이 길이로 잘라 다시 (자르기만, 설계 허용)
 
 
 def load_cache(d):
@@ -32,6 +33,26 @@ def save_cache(d, hashes, vecs):
     np.save(d / "vectors.tmp.npy", vecs)
     (d / "vectors.tmp.npy").replace(d / "vectors.npy")
     (d / "hashes.json").write_text(json.dumps(hashes), encoding="utf-8")
+
+
+def encode_or_shorten(model, texts, hashes, cache):
+    """긴 청크 하나에서 GPU 메모리가 모자라면 입력 길이 상한을 낮춰 다시 계산하고, 잘린 청크를 기록한다"""
+    for seq in [MAX_SEQ] + FALLBACK_SEQ:
+        model.max_seq_length = seq
+        try:
+            v = model.encode(texts, batch_size=len(texts), normalize_embeddings=True, convert_to_numpy=True)
+            if seq != MAX_SEQ:
+                with open(cache / "shortened.jsonl", "a", encoding="utf-8") as f:
+                    for h in hashes:
+                        f.write(json.dumps({"hash": h, "max_seq": seq}) + "\n")
+            return v
+        except (torch.OutOfMemoryError, RuntimeError) as e:
+            if "out of memory" not in str(e).lower():
+                raise
+            torch.cuda.empty_cache()
+        finally:
+            model.max_seq_length = MAX_SEQ
+    raise RuntimeError("GPU 메모리 부족: 가장 짧은 상한에서도 실패")
 
 
 def main():
@@ -69,8 +90,7 @@ def main():
         batches.append(cur)
     t0, new_h, new_v = time.time(), [], []
     for b, part in enumerate(batches):
-        v = model.encode([todo[i][1] for i in part], batch_size=len(part), normalize_embeddings=True,
-                         convert_to_numpy=True)
+        v = encode_or_shorten(model, [todo[i][1] for i in part], [todo[i][0] for i in part], cache)
         new_h += [todo[i][0] for i in part]
         new_v.append(v.astype(np.float32))
         if (b + 1) % SAVE_EVERY == 0 or b + 1 == len(batches):
