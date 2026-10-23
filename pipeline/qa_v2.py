@@ -952,6 +952,12 @@ def resolve_v2(prep, N, log, ui_mod=None):
         # 퀘스트 제목은 아이템·몹 등 다른 이름이 없을 때만 (제목이 아이템 이름과 겹치는 경우가 많음)
         if any(not short(x).startswith("quest:") for x in nodes):
             nodes = [x for x in nodes if not short(x).startswith("quest:")]
+        if family and nodes and not any(ns_of(x) in family for x in nodes) and len({ns_of(x) for x in nodes}) > 1:
+            # 말한 모드 안에 그 이름이 없고 다른 여러 모드에만 있으면 되묻지 않고 벡터 입구로
+            # (예: "아이언퍼네스의 화로" -> Furnace 는 바닐라·여러 모드에만 있음, Iron Furnaces 의 화로들을 뜻함)
+            log.append(f"name {n}: 말한 모드 안에 없고 다른 모드 여럿에만 있음 -> 벡터 입구로")
+            nodes = []
+            r.update(nodes=[], candidates={}, status="unrecognized")
         nodes = _by_mod(nodes, named, family) if family else nodes
         items = [x for x in nodes if short(x).startswith(("item:", "block:"))]
         if items and len(items) == len(nodes) and not any(_rid(x) in JEI_VISIBLE for x in items):
