@@ -66,6 +66,7 @@ EV_MAX_VEC = EV.get("max_vec", 0)
 # 같은 종류 합치기 (2026-10-23 사용자 승인, 시험): merge_from 걸음 이상에서 온 같은 종류 청크는 대표 1개 + "외 N개" 이름 목록
 EV_MERGE, EV_MERGE_FROM = EV.get("merge", False), EV.get("merge_from", 2)
 EV_HOP_DECAY = EV.get("hop_decay", 0.5)
+CODE_FIRST = EV.get("code_first", 8)   # 이름 입구 뒤에 먼저 둘 코드 청크 수
 # 간선 두 종류 (2026-10-23 사용자 제안, 시험): pipeline/edge_kinds.yaml 의 terminal 간선으로 온 노드는
 # 도착으로만 치고 근거·따라가기에서 뺀다 (도착 ID 가 출발 청크에 이미 적혀 있음). 질문 이름·입구는 예외
 EDGE_KINDS = CFG["walk"].get("edge_kinds", False)
@@ -271,17 +272,23 @@ def merge_same_kind(order, pool, hop_of, log, names=()):
     return out
 
 
-def config_siblings(reached, hop_of, log):
-    """도착한 설정 키마다 같은 파일·같은 구역(마지막 '.' 앞)의 키를 본다. SIB_MAX 개 이하면 도착에 더한다"""
+def config_siblings(reached, hop_of, log, seeds=None):
+    """도착한 설정 키마다 같은 파일·같은 구역(마지막 '.' 앞)의 키, 데이터 파일마다 같은 폴더의 파일을 본다.
+    SIB_MAX 개 이하면 도착에 더한다"""
     have, added, seen_sec = set(reached), [], set()
-    for n in [x for x in reached if short(x).startswith("config:")]:
-        f, _, key = short(n).partition("#")
-        sec = key.rsplit(".", 1)[0] + "." if "." in key else ""
+    for n in [x for x in reached if short(x).startswith(("config:", "data_file:")) and (seeds is None or x in seeds)]:
+        if short(n).startswith("config:"):
+            f, _, key = short(n).partition("#")
+            sec = key.rsplit(".", 1)[0] + "." if "." in key else ""
+            pre, label, sep = f"{PFX}{f}#{sec}", "Config", "."
+        else:   # 데이터 파일: 같은 폴더의 파일 (예: model_tiers/ 의 단계별 파일)
+            f, sec = short(n).rsplit("/", 1)[0], ""
+            pre, label, sep = f"{PFX}{f}/", "PackDataFile", "/"
         if (f, sec) in seen_sec:
             continue
         seen_sec.add((f, sec))
-        rows = run("MATCH (c:Config) WHERE c.node_id STARTS WITH $p RETURN c.node_id AS id", p=f"{PFX}{f}#{sec}")
-        sib = [r["id"] for r in rows if "." not in short(r["id"]).partition("#")[2][len(sec):]]
+        rows = run(f"MATCH (c:`{label}`) WHERE c.node_id STARTS WITH $p RETURN c.node_id AS id", p=pre)
+        sib = [r["id"] for r in rows if sep not in r["id"][len(pre):]]
         if len(sib) > SIB_MAX:
             continue
         for x in sib:
@@ -495,6 +502,8 @@ def method_at(file, line):
 
 
 def window(file, line, n=25):
+    if not (SOURCES / file).exists():
+        return f"// {file}: 소스 파일이 없음 (경로가 바뀜)"
     lines = (SOURCES / file).read_text(encoding="utf-8", errors="replace").split("\n")
     lo = max(0, line - n)
     return f"// {file}:{lo + 1}\n" + "\n".join(lines[lo:line + n])
@@ -507,13 +516,13 @@ def find_definition(name, in_class=None):
     found, scope = [], "none"
     cid = None
     if in_class:
-        cid = in_class if in_class.startswith("class:") else None
-        if not cid:
-            r = run("MATCH (c:Class) WHERE c.name = $n RETURN c.node_id AS id LIMIT 1", n=in_class.removeprefix("class:"))
-            cid = r[0]["id"] if r else None
+        base = in_class.removeprefix("class:").split("@", 1)[0]   # LLM 이 @<mod_key> 를 붙여 넘기는 경우
+        r = run("MATCH (c:Class) WHERE c.node_id STARTS WITH $p OR c.name = $n RETURN c.node_id AS id "
+                "ORDER BY c.src_file IS NULL LIMIT 1", p=f"class:{base}@", n=base)
+        cid = r[0]["id"] if r else None
     if cid:
         for c in class_chain(cid):
-            if not c["file"]:
+            if not c["file"] or not (SOURCES / c["file"]).exists():   # DB 의 경로가 옛 소스 폴더면 건너뜀
                 continue
             hits = [(c["file"], ln) for ln, t in enumerate(
                 (SOURCES / c["file"]).read_text(encoding="utf-8", errors="replace").split("\n"), 1)
@@ -546,18 +555,44 @@ def find_definition(name, in_class=None):
             "matches": [{"file": f, "line": ln} for f, ln in found[:5]]}, added
 
 
+_MEMBER = re.compile(r"^\s*(?:(?:public|protected|private|static|final|abstract|synchronized|default)\s+)+"
+                     r"[\w<>\[\],.? ]+?\s+(\w+)\s*(\(|=|;)")
+
+
+def class_members(cids, limit=5):
+    """근거에 있는 클래스와 그 상위 클래스의 필드·메서드 이름 (소스 원문에서 선언 줄만 정규식으로)"""
+    out, done = [], set()
+    for cid in cids:
+        for c in class_chain(cid):
+            if c["id"] in done or not c["file"] or len(done) >= limit or not (SOURCES / c["file"]).exists():
+                continue
+            done.add(c["id"])
+            lines = (SOURCES / c["file"]).read_text(encoding="utf-8", errors="replace").split("\n")[c["lo"] - 1:c["hi"]]
+            fields, methods = [], []
+            for t in lines:
+                m = _MEMBER.match(t)
+                if m and len(t) < 300:
+                    (methods if m.group(2) == "(" else fields).append(m.group(1))
+            out.append(f"{short(c['id'])}: fields {sorted(set(fields))[:60]}; methods {sorted(set(methods))[:60]}")
+    return out
+
+
 def explore_code(llm, question, collected, log):
     code = {k: v for k, v in collected.items() if v.get("kind") == "code"}
     if not code:
         log.append("code: 코드 근거 없음, 도구 호출 안 함")
         return
+    members = class_members([k for k in code if short(k).startswith("class:")])
+    log.append(f"code members: {len(members)}개 클래스")
     msgs = [{"role": "system", "content":
              "You are looking at Java source chunks from Minecraft mods. If answering the question needs a "
              "definition that is referenced but not shown (a superclass, a constant, a method), call "
              "find_definition with that exact name and the class id (the chunk id starting with 'class:') where "
              "it is used. If several names are needed, request them all in the same turn (parallel calls). "
              "Call tools only when needed. Reply 'done' when nothing else is needed."},
-            {"role": "user", "content": f"Question: {question}\n\nCode chunks:\n{qa_min.fmt(code)}"}]
+            {"role": "user", "content": f"Question: {question}\n\nCode chunks:\n{qa_min.fmt(code)}\n\n"
+                                        "Declared members of these classes and their superclasses (use these exact "
+                                        "names with find_definition; do not guess names):\n" + "\n".join(members)}]
     tool = json.loads(json.dumps(qa_min.TOOL))
     from concurrent.futures import ThreadPoolExecutor
     for _ in range(qa_min.MAX_TOOL_CALLS):
@@ -746,7 +781,7 @@ def setup():
                 LLM_STATS["prompt_tokens"] += resp.usage.prompt_tokens
                 LLM_STATS["completion_tokens"] += resp.usage.completion_tokens
     llm.chat.completions.create = counted
-    model = load_model(EMBED_MODEL)
+    model = load_model(EMBED_MODEL, device="cpu")   # 질문 임베딩은 CPU 로 (0.1초, GPU 불필요. 2026-10-23 사용자 결정)
     global _MODEL
     _MODEL = model
     N = Names(model=model)
@@ -1021,7 +1056,8 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
                                       for n in chunks.by_id[cid]["node_ids"]))
         reached, paths = walk(start, name_start + vec_walk, nss, qv, chunks, log)
         if SIB_MAX:
-            reached = config_siblings(reached, walk.hop_of, log)
+            seeds = set(name_start) | set(vec_walk) | set(walk.how_of)
+            reached = config_siblings(reached, walk.hop_of, log, seeds)
         collected = {}
         drop = set()
         if EV_MAX_VEC:   # 순위가 낮은 벡터 입구는 근거에서 뺀다 (따라가기로도 도착했으면 남김)
@@ -1093,6 +1129,11 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             order = list(dict.fromkeys(head + sorted(rest, key=lambda k: -sim[k])))
         else:
             order = list(dict.fromkeys(first + list(collected)))
+        # 도착한 클래스·메서드 코드는 이름 입구 바로 뒤에 둔다 (맨 뒤에 붙으면 근거 상한에서 잘려 코드 도구가 안 불림)
+        code_k = [k for k, c in collected.items() if c.get("kind") == "code"][:CODE_FIRST]
+        if code_k:
+            name_k = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
+            order = list(dict.fromkeys([k for k in order if k in name_k] + code_k + order))
         pool = {**{k: chunks.by_id[k] for k in order if k in chunks.by_id}, **collected}
         order = merge_same_kind(order, pool, walk.hop_of, log, slugs)
         order, total = order[:MAX_CHUNKS], 0

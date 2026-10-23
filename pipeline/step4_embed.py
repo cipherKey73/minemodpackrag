@@ -25,9 +25,10 @@ def tag(model_name):
     return model_name.split("/")[-1].lower()
 
 
-def load_model(name):
+def load_model(name, device=None):
     # GPU 가 없으면(드라이버 오류로 빠졌을 때 등) CPU 로. 질문 벡터처럼 짧은 입력은 CPU 로도 충분하다
-    gpu = torch.cuda.is_available()
+    # device="cpu": 질문 처리처럼 GPU 가 필요 없는 곳에서 고정 (2026-10-23 사용자 결정)
+    gpu = torch.cuda.is_available() if device is None else device == "cuda"
     m = SentenceTransformer(name, device="cuda" if gpu else "cpu", cache_folder=str(MODEL_DIR),
                             model_kwargs={"torch_dtype": torch.float16 if gpu else torch.float32,
                                           "attn_implementation": "sdpa"})

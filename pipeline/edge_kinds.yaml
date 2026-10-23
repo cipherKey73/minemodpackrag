@@ -7,7 +7,7 @@ edges:
   - ["Class", "-TMP_CLASS_METHOD-", 200, 0.00, expand]
   - ["PackDataFile", "-attribute-", 44, 1.00, terminal]
   - ["PackDataFile", "-base_drop.id-", 78, 1.00, terminal]
-  - ["Block", "-block_entity_type-", 200, 1.00, terminal]
+  - ["Block", "-block_entity_type-", 200, 1.00, expand]  # 코드 사슬 (블록 -> 블록 엔티티 -> 클래스)
   - ["PackDataFile", "-bonuses[].attribute-", 41, 1.00, terminal]
   - ["PackDataFile", "-bonuses[].attributes[]-", 31, 1.00, terminal]
   - ["PackDataFile", "-bonuses[].enchantment-", 6, 1.00, terminal]
