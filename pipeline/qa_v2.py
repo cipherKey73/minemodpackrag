@@ -60,7 +60,8 @@ EV_ORDER, EV_TOKENS = EV.get("order", "walk"), EV.get("max_tokens", 0)
 EV_SKIP_RECIPE_ITEMS = EV.get("skip_recipe_items", False)
 EV_MAX_VEC = EV.get("max_vec", 0)
 # 같은 종류 합치기 (2026-10-23 사용자 승인, 시험): merge_from 걸음 이상에서 온 같은 종류 청크는 대표 1개 + "외 N개" 이름 목록
-EV_MERGE, EV_MERGE_FROM = EV.get("merge", False), EV.get("merge_from", 2)   # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
+EV_MERGE, EV_MERGE_FROM = EV.get("merge", False), EV.get("merge_from", 2)
+EV_HOP_DECAY = EV.get("hop_decay", 0.5)   # order=path 일 때 걸음마다 곱하는 값   # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
 MAX_CHUNKS = EV.get("max_chunks", MAX_CHUNKS)
 ENTRY_KINDS = {"Item+Block", "Item", "Block", "Mod", "Config", "Quest", "Chapter", "GuideEntry", "PackDataFile",
                "Fluid", "Chemical", "EntityType", "Biome", "Structure", "Enchantment", "MobEffect", "Attribute",
@@ -218,7 +219,7 @@ def kind_key(c):
     return c.get("kind") or "?"
 
 
-def merge_same_kind(order, pool, hop_of, log):
+def merge_same_kind(order, pool, hop_of, log, names=()):
     """merge_from 걸음 이상에서 온 같은 종류 청크가 2개 이상이면, 첫 청크는 그대로 두고 나머지는
     "같은 종류 외 N개: ID (이름)" 한 청크로 합친다 (이름은 노드 name_en 원본). 입구·가까운 청크는 그대로.
     스위치가 꺼져 있어도 비율은 로그에 남긴다"""
@@ -226,6 +227,9 @@ def merge_same_kind(order, pool, hop_of, log):
     for k in order:
         c = pool[k]
         hop = min((hop_of.get(n, 0) for n in c["node_ids"]), default=0)
+        # 질문에 나온 이름이 ID 에 들어 있는 청크는 합치지 않는다 (조회형에서 내용을 잃지 않게)
+        if any(sl and sl in short(n).lower() for n in c["node_ids"] for sl in names):
+            continue
         if hop >= EV_MERGE_FROM and c.get("kind") != "code":
             far.setdefault(kind_key(c), []).append(k)
     groups = {key: ks for key, ks in far.items() if len(ks) > 1}
@@ -975,10 +979,40 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             if c:
                 collected[c["chunk_id"]] = c
         collected.update(code_chunks([n for n in reached if short(n).startswith(("class:", "method:"))]))
+        # 진단용: 근거 노드마다 입구에서 몇 걸음, 지나온 다리 중 가장 큰 이웃 수, 출발 입구와 그 점수
+        entry_score = {n: "name" for n in name_start}
+        for cid, sc in hits:
+            for n in chunks.by_id[cid]["node_ids"]:
+                entry_score.setdefault(n, sc)
+
+        def trace(n):
+            deg, cur, steps = 0, n, 0
+            while cur in walk.via_of and steps < 10:
+                cur, d = walk.via_of[cur]
+                deg, steps = max(deg, d), steps + 1
+            return {"hop": walk.hop_of.get(n, 0), "max_bridge": deg, "root": short(cur),
+                    "root_score": entry_score.get(cur, "other")}
+
+        def path_score(n):
+            """길 점수 = 출발 입구 점수 × 걸음마다 HOP_DECAY × 허브 감점 (다리 이웃 수가 HUB_CAP 를 넘으면 HUB_CAP/이웃 수).
+            이름 입구 1.0, 벡터 입구는 그 유사도, 그 밖의 입구(모드 안·BM25 등)는 THETA_FIND"""
+            m = trace(n)
+            base = 1.0 if m["root_score"] == "name" else (m["root_score"] if isinstance(m["root_score"], float)
+                                                         else THETA_FIND)
+            hub = min(1.0, HUB_CAP / m["max_bridge"]) if m["max_bridge"] else 1.0
+            return base * (EV_HOP_DECAY ** m["hop"]) * hub
+
         # 근거 순서와 상한 (retrieval_config.yaml evidence)
         #   walk: 입구 청크 -> 따라간 순서.  sim: 이름 입구 청크·코드 청크 -> 나머지(벡터 입구 + 따라간 것)를 질문 유사도 순
         first = [chunks.by_node[n]["chunk_id"] for n in start if n in chunks.by_node and n not in drop]
-        if EV_ORDER == "hop_sim":
+        if EV_ORDER == "path":
+            # 코드 청크는 이름 입구 뒤에 (점수 없음), 나머지는 청크 안 노드의 가장 높은 길 점수 순
+            head = [chunks.by_node[n]["chunk_id"] for n in name_start if n in chunks.by_node]
+            head += [k for k, c in collected.items() if c.get("kind") == "code"]
+            rest = [k for k in dict.fromkeys(first + list(collected)) if k not in head]
+            score = {k: max(path_score(n) for n in (chunks.by_id.get(k) or collected[k])["node_ids"]) for k in rest}
+            order = list(dict.fromkeys(head + sorted(rest, key=lambda k: -score[k])))
+        elif EV_ORDER == "hop_sim":
             # 이름 입구·따라가기 시작한 벡터 입구·코드 -> 걸음 수 순 (나머지 벡터 입구는 1걸음과 같이), 같은 걸음 안에서는 질문 유사도 순
             hop_of = walk.hop_of
             vw = set(vec_walk)
@@ -1001,7 +1035,8 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
         else:
             order = list(dict.fromkeys(first + list(collected)))
         pool = {**{k: chunks.by_id[k] for k in order if k in chunks.by_id}, **collected}
-        order = merge_same_kind(order, pool, walk.hop_of, log)
+        slugs = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in prep["names"]]
+        order = merge_same_kind(order, pool, walk.hop_of, log, slugs)
         order, total = order[:MAX_CHUNKS], 0
         if EV_TOKENS:   # 토큰 상한: 넘치는 청크부터 뺀다 (첫 청크는 항상 넣음)
             keep_k = []
@@ -1014,19 +1049,6 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             order = keep_k
         collected = {k: pool[k] for k in order if k in pool}
         log.append(f"walk: 노드 {len(reached)}개, 근거 {len(collected)}개")
-        # 진단용: 근거 노드마다 입구에서 몇 걸음, 지나온 다리 중 가장 큰 이웃 수, 출발 입구와 그 점수
-        entry_score = {n: "name" for n in name_start}
-        for cid, sc in hits:
-            for n in chunks.by_id[cid]["node_ids"]:
-                entry_score.setdefault(n, sc)
-
-        def trace(n):
-            deg, cur, steps = 0, n, 0
-            while cur in walk.via_of and steps < 10:
-                cur, d = walk.via_of[cur]
-                deg, steps = max(deg, d), steps + 1
-            return {"hop": walk.hop_of.get(n, 0), "max_bridge": deg, "root": short(cur),
-                    "root_score": entry_score.get(cur, "other")}
         path_meta = {short(n): trace(n) for c in collected.values() for n in c["node_ids"]}
         stages = {"entry": [short(n) for n in start], "reached": [short(n) for n in reached],
                   "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]}),

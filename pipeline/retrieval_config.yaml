@@ -31,9 +31,10 @@ evidence:
   max_tokens: 0       # 0 = 토큰 상한 없음
   skip_recipe_items: true    # 레시피에서 칸 목록 너머로 도착한 재료·결과 아이템을 근거에서 뺌 (레시피 청크에 ID 가 이미 있음)
   max_vec: 0          # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
+  merge: true         # 같은 종류 합치기 (시험): merge_from 걸음 이상 같은 종류는 대표 1개 + 이름 목록
+  merge_from: 2
+  hop_decay: 0.5      # order=path 일 때 걸음마다 곱하는 값
 # 데이터 다리 (시험, 기본 끔): 벡터 입구 상위 pivots 개 아이템이 가진 데이터 특징(아래 관계)을 같이 가진 다른 아이템을 입구에 더함. 허브 규칙 적용
 feedback:
   pivots: 0
   relations: ["values[]", "components.minecraft:attribute_modifiers.modifiers[].type", "references_config"]
-  merge: false        # 같은 종류 합치기 (시험): merge_from 걸음 이상 같은 종류는 대표 1개 + 이름 목록
-  merge_from: 2
