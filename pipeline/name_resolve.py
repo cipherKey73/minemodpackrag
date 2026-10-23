@@ -99,7 +99,7 @@ class Names:
     def resolve_item(self, name, mod_ids=()):
         """mod_ids 가 있으면 그 모드 네임스페이스의 노드만 후보.
         -> {"status": "ok"|"ambiguous"|"unrecognized", "nodes": [...], "candidates": {ns: [node_id]}, "how", "near"}"""
-        nss = {m.removeprefix("mod:") for m in mod_ids}
+        nss = {m.split("mod:", 1)[-1] for m in mod_ids}   # v2 는 "<팩>|mod:<id>" 형식
         k = name.strip().lower()
         how, near = "exact", None
         keys = [k] if k in self.items else []
