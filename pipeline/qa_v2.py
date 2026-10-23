@@ -44,6 +44,7 @@ for _i, _a in enumerate(sys.argv):
         CFG[_sec][_key] = yaml.safe_load(_v)
 K_FIND, THETA_FIND, VEC_WALK = CFG["entry"]["k_find"], CFG["entry"]["theta_find"], CFG["entry"]["vec_walk"]
 K_MOD, THETA_MOD = CFG["entry"].get("k_mod", 0), CFG["entry"].get("theta_mod", 0.0)
+K_BM25 = CFG["entry"].get("k_bm25", 0)
 MAX_HOPS, H_EDGE = CFG["walk"]["max_hops"], CFG["walk"]["h_edge"]
 MAX_NODES = CFG["walk"]["max_nodes"]       # 안전 상한 (허브 규칙이 먼저 거른다)
 MAX_CHUNKS = CFG["walk"]["max_chunks"]     # 답변 LLM 에 넣을 근거 청크 상한
@@ -74,6 +75,14 @@ def ns_of(nid):
 
 
 # ------------------------------------------------------------------ 청크와 벡터
+_TOK = re.compile(r"[A-Za-z][a-z]+|[A-Z]+(?![a-z])|\d+")
+
+
+def tokens(text):
+    """영문 단어 (camelCase·snake_case·경로를 쪼갬) 소문자. fallDamageReductionRatio -> fall damage reduction ratio"""
+    return [t.lower() for t in _TOK.findall(text)]
+
+
 class Chunks:
     def __init__(self):
         self.by_id, self.by_node = {}, {}
@@ -98,6 +107,28 @@ class Chunks:
         if c and c.get("embed", True) and c["hash"] in self.row:
             return self.all_V[self.row[c["hash"]]]
         return None
+
+    # ---- 단어 일치 입구 (BM25, 2026-10-23 사용자 제안으로 시험). 벡터 입구와 같은 청크, 같은 텍스트
+    def bm25(self, q, k):
+        if not hasattr(self, "_bm"):
+            from sklearn.feature_extraction.text import CountVectorizer
+            t = time.time()
+            self._cv = CountVectorizer(tokenizer=tokens, lowercase=False, token_pattern=None, dtype=np.float32)
+            tf = self._cv.fit_transform(self.by_id[c]["text"] for c in self.vec_ids).tocsc()
+            n, dl = tf.shape[0], np.asarray(tf.sum(axis=1)).ravel()
+            df = np.diff(tf.indptr)
+            idf = np.log(1 + (n - df + 0.5) / (df + 0.5)).astype(np.float32)
+            k1, b = 1.2, 0.75
+            tf = tf.tocoo()
+            w = tf.data * (k1 + 1) / (tf.data + k1 * (1 - b + b * dl[tf.row] / dl.mean())) * idf[tf.col]
+            from scipy.sparse import csc_matrix
+            self._bm = csc_matrix((w, (tf.row, tf.col)), shape=tf.shape)
+            print(f"BM25 색인 {time.time() - t:.1f}초", flush=True)
+        qv = self._cv.transform([q])
+        sc = np.asarray((self._bm @ qv.T).todense()).ravel()
+        order = np.argsort(-sc)[:k]
+        hits = [(self.vec_ids[i], round(float(sc[i]), 2)) for i in order if sc[i] > 0]
+        return hits, list(dict.fromkeys(n for cid, _ in hits for n in self.by_id[cid]["node_ids"]))
 
     def search(self, model, q, namespaces=None, k=None, theta=None):
         k, theta = k or K_FIND, THETA_FIND if theta is None else theta
@@ -724,6 +755,10 @@ def _ask(q, chunks, llm, model, N):
             return r
         qe = prep["question_en"]
         hits, vec_start = chunks.search(model, qe)   # 모드로 거르지 않음 (검토 의견, 2026-10-23 승인)
+        if K_BM25:   # 단어 일치 입구 (시험): 질문 영어 + 뽑은 이름
+            bh, bn = chunks.bm25(" ".join([qe] + prep["names"]), K_BM25)
+            log.append(f"entry(bm25): {[(short(c), s) for c, s in bh]}")
+            vec_start += [n for n in bn if n not in vec_start]
         if nss and K_MOD:   # 모드를 말한 질문: 그 모드(+애드온) 안 상위 K_MOD 개를 더한다 (시험)
             mh, mn = chunks.search(model, qe, nss, k=K_MOD, theta=THETA_MOD)
             log.append(f"entry(mod vector): {[(short(c), s) for c, s in mh]}")
