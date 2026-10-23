@@ -2,9 +2,9 @@
 
 캐시: <build_v2>/emb_cache/<모델>/vectors.npy + hashes.json (같은 줄 순서). 이미 있는 해시는 다시 계산하지 않는다
 -> ID 규칙이나 DB 구성이 바뀌어도, 다른 팩이 같은 내용을 가져와도 재임베딩 없음.
-묶음 크기와 중간 저장은 step4_embed.py 와 같은 방식 (token_budget, 16 GB VRAM 기준 4096).
+묶음 크기는 빈 GPU 메모리에 맞추고, 그래도 넘치면 묶음을 반으로 나누고, 한 개도 안 들어가면 입력을 잘라 다시 계산한다.
 
-실행: python -m pipeline.embed_v2 data/pack.yaml [--token_budget 4096]
+실행: python -m pipeline.embed_v2 data/pack.yaml [--token_budget 상한]
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ from pipeline.step4_embed import MAX_SEQ, load_model, tag
 
 MODEL = "Qwen/Qwen3-Embedding-0.6B"
 SAVE_EVERY = 50    # 묶음 수
-TOKENS_PER_GB = 1024   # 묶음 토큰 수 / 빈 GPU 메모리. 넘치면 encode_or_shorten 이 묶음을 반으로 나눈다
+TOKENS_PER_GB = 512    # 묶음 토큰 수 / 빈 GPU 메모리. 넘치면 encode_or_shorten 이 묶음을 반으로 나눈다
 FALLBACK_SEQ = [4096, 2048]   # GPU 메모리가 모자라면 이 길이로 잘라 다시 (자르기만, 설계 허용)
 
 
@@ -92,7 +92,7 @@ def main():
     model = load_model(MODEL)
     # 묶음 크기를 지금 비어 있는 GPU 메모리에 맞춘다 (모델을 올린 뒤 남은 양 기준, 1 GB 당 TOKENS_PER_GB 토큰)
     free = torch.cuda.mem_get_info()[0] / 2 ** 30
-    budget = max(MAX_SEQ, min(args.token_budget, int(free * TOKENS_PER_GB)))
+    budget = max(512, min(args.token_budget, int(free * TOKENS_PER_GB)))
     print(f"GPU 빈 메모리 {free:.1f} GB -> 묶음 토큰 상한 {budget}", flush=True)
     tok = model.tokenizer
     dim = model.get_sentence_embedding_dimension()
