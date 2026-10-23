@@ -35,3 +35,5 @@ evidence:
 feedback:
   pivots: 0
   relations: ["values[]", "components.minecraft:attribute_modifiers.modifiers[].type", "references_config"]
+  merge: false        # 같은 종류 합치기 (시험): merge_from 걸음 이상 같은 종류는 대표 1개 + 이름 목록
+  merge_from: 2

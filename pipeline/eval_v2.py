@@ -104,13 +104,20 @@ def score(gold, chunks, llm, model, N, mode):
         row = {"id": g["id"], "asked": "ask" in r, "timing": r.get("timing"), "log": r.get("log")}
         if r.get("paths") is not None:
             row["noise"] = noise(r["paths"], g["nodes"])
+        pm = (r.get("stages") or {}).get("path_meta")
+        if pm:   # 진단: 근거 노드별 걸음·다리 크기·입구 점수, 정답 여부
+            row["path_meta"] = {n: {**m, "gold": any(hit(x, [n]) for x in g["nodes"])} for n, m in pm.items()}
         ev = (r.get("stages") or {}).get("evidence_chunks")
         if ev is not None:   # 근거 정밀도: 정답 노드를 담은 청크 수, 첫 정답 청크 순위, 토큰
             golds = [i for i, c in enumerate(ev, 1) if any(hit(x, c["nodes"]) for x in g["nodes"])]
+            # 정답 노드가 내용째 남았나 (합친 목록 청크에 이름만 있으면 이름만)
+            full = [x for x in g["nodes"] if any(hit(x, c["nodes"]) for c in ev if not c.get("merged"))]
+            name_only = [x for x in g["nodes"] if x not in full and any(hit(x, c["nodes"]) for c in ev)]
             row["precision"] = {"chunks": len(ev), "gold_chunks": len(golds),
                                 "first_gold_rank": golds[0] if golds else None,
                                 "tokens": sum(c["tokens"] for c in ev),
-                                "gold_tokens": sum(ev[i - 1]["tokens"] for i in golds)}
+                                "gold_tokens": sum(ev[i - 1]["tokens"] for i in golds),
+                                "gold_full": len(full), "gold_name_only": len(name_only)}
             row["evidence_chunks [id, 토큰, 정답]"] = [[c["id"], c["tokens"], i in golds] for i, c in enumerate(ev, 1)]
         if expect == "ask":
             row["pass"] = "ask" in r
@@ -154,6 +161,8 @@ def score(gold, chunks, llm, model, N, mode):
                   f"| {pr.get('tokens', '-')} | {note} |")
     prs = [r["precision"] for r in rows if r.get("precision")]
     ch, gc, tk = (sum(p[k] for p in prs) for k in ("chunks", "gold_chunks", "tokens"))
+    gf, gn = (sum(p.get(k, 0) for p in prs) for k in ("gold_full", "gold_name_only"))
+    print(f"정답 노드: 내용째 {gf}, 이름만 {gn}")
     print("| 합계 | " + " | ".join(f"{totals[c][0]}/{totals[c][1]}" for c in cols) +
           f" | {ch} | {gc} ({gc / max(ch, 1):.0%}) | | {tk} (평균 {tk // max(len(prs), 1)}) | |")
     totals["precision"] = {"chunks": ch, "gold_chunks": gc, "tokens": tk}

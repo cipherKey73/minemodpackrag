@@ -58,7 +58,9 @@ EV = CFG.get("evidence", {})
 EV_ORDER, EV_TOKENS = EV.get("order", "walk"), EV.get("max_tokens", 0)
 # 레시피에서 칸 목록 너머로 도착한 아이템(재료·결과)은 근거 청크에서 뺀다 (레시피 청크에 이미 ID 가 있음). 도착으로는 친다
 EV_SKIP_RECIPE_ITEMS = EV.get("skip_recipe_items", False)
-EV_MAX_VEC = EV.get("max_vec", 0)   # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
+EV_MAX_VEC = EV.get("max_vec", 0)
+# 같은 종류 합치기 (2026-10-23 사용자 승인, 시험): merge_from 걸음 이상에서 온 같은 종류 청크는 대표 1개 + "외 N개" 이름 목록
+EV_MERGE, EV_MERGE_FROM = EV.get("merge", False), EV.get("merge_from", 2)   # 근거에 넣을 벡터 입구 수 (0 = 전부). 입구로는 전부 친다
 MAX_CHUNKS = EV.get("max_chunks", MAX_CHUNKS)
 ENTRY_KINDS = {"Item+Block", "Item", "Block", "Mod", "Config", "Quest", "Chapter", "GuideEntry", "PackDataFile",
                "Fluid", "Chemical", "EntityType", "Biome", "Structure", "Enchantment", "MobEffect", "Attribute",
@@ -206,6 +208,56 @@ def feedback(hits, chunks, qv, log):
     return out
 
 
+def kind_key(c):
+    """같은 종류 판정: 레시피는 레시피 type (덤프 값), 나머지는 청크 종류"""
+    if c.get("kind") == "Recipe":
+        try:
+            return f"Recipe {json.loads(c['text']).get('type')}"
+        except (ValueError, KeyError):
+            return "Recipe"
+    return c.get("kind") or "?"
+
+
+def merge_same_kind(order, pool, hop_of, log):
+    """merge_from 걸음 이상에서 온 같은 종류 청크가 2개 이상이면, 첫 청크는 그대로 두고 나머지는
+    "같은 종류 외 N개: ID (이름)" 한 청크로 합친다 (이름은 노드 name_en 원본). 입구·가까운 청크는 그대로.
+    스위치가 꺼져 있어도 비율은 로그에 남긴다"""
+    far = {}
+    for k in order:
+        c = pool[k]
+        hop = min((hop_of.get(n, 0) for n in c["node_ids"]), default=0)
+        if hop >= EV_MERGE_FROM and c.get("kind") != "code":
+            far.setdefault(kind_key(c), []).append(k)
+    groups = {key: ks for key, ks in far.items() if len(ks) > 1}
+    n_same = sum(len(ks) - 1 for ks in groups.values())
+    log.append(f"same-kind: 근거 후보 {len(order)}개 중 {EV_MERGE_FROM}걸음 이상 같은 종류 중복 {n_same}개 "
+               f"({', '.join(f'{key} {len(ks)}' for key, ks in sorted(groups.items(), key=lambda x: -len(x[1]))[:8])})")
+    if not EV_MERGE or not groups:
+        return order
+    nodes = [n for ks in groups.values() for k in ks[1:] for n in pool[k]["node_ids"]]
+    names = {r["id"]: r["name"] for r in run("UNWIND $ids AS id MATCH (n:Node {node_id: id}) "
+                                              "RETURN n.node_id AS id, n.name_en AS name", ids=nodes)}
+    drop, out = set(), []
+    for key, ks in groups.items():
+        rest = ks[1:]
+        drop.update(rest)
+        ids = [n for k in rest for n in pool[k]["node_ids"]]
+        lines = [f"- {short(n)}" + (f" ({names[n]})" if names.get(n) else "") for n in dict.fromkeys(ids)]
+        mid = f"merged:{key}"
+        pool[mid] = {"chunk_id": mid, "node_ids": list(dict.fromkeys(ids)), "kind": "merged", "merged": True,
+                     "text": f"Same kind ({key}) as {short(ks[0])}, {len(rest)} more (content omitted):\n" + "\n".join(lines)}
+        groups[key] = (ks[0], mid)
+    after = {first: mid for first, mid in groups.values()}
+    for k in order:
+        if k in drop:
+            continue
+        out.append(k)
+        if k in after:
+            out.append(after[k])
+    log.append(f"merge: {len(drop)}개 청크를 {len(after)}개 목록으로 합침")
+    return out
+
+
 def code_chunks(ids):
     """Class(소스 있는 것)·Method 노드의 원문 -> 근거 청크 모양"""
     rows = run("MATCH (n:Node) WHERE n.node_id IN $ids AND n.source IS NOT NULL "
@@ -272,7 +324,7 @@ def walk(start, frontier, namespaces, qv, chunks, log):
     seen, order, paths, used = set(start), list(dict.fromkeys(start)), [], {}
     hubs, frontier = [], list(dict.fromkeys(frontier))
     hop_of = {n: 0 for n in start}
-    how_of = {}
+    how_of, via_of = {}, {}
 
     def closeness(t):
         v = chunks.node_vec(t)
@@ -369,6 +421,7 @@ def walk(start, frontier, namespaces, qv, chunks, log):
                 order.append(t)
                 hop_of[t] = hop
                 how_of[t] = how
+                via_of[t] = (a, n)   # 어디서 왔나, 그 (노드, 관계) 묶음의 이웃 수 (다리 크기)
                 paths.append(f"[{hop}] {short(a)} {how} {short(t)}")
                 # 모드를 고른 질문이면 그 모드 밖 노드는 도착만 하고 넘어가지 않는다 (클래스·메서드는 이어 간다)
                 if not namespaces or ns_of(t) in namespaces or short(t).startswith(("class:", "method:")):
@@ -381,7 +434,7 @@ def walk(start, frontier, namespaces, qv, chunks, log):
     if EDGE_SCORE:
         log.append("edges: " + ", ".join(f"{h} {sc}{'' if st == 'user_written' else '(d)'}" for h, (sc, st) in
                                          sorted(used.items(), key=lambda x: -x[1][0])[:15]))
-    walk.hop_of, walk.how_of = hop_of, how_of
+    walk.hop_of, walk.how_of, walk.via_of = hop_of, how_of, via_of
     return order, paths
 
 
@@ -948,6 +1001,7 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
         else:
             order = list(dict.fromkeys(first + list(collected)))
         pool = {**{k: chunks.by_id[k] for k in order if k in chunks.by_id}, **collected}
+        order = merge_same_kind(order, pool, walk.hop_of, log)
         order, total = order[:MAX_CHUNKS], 0
         if EV_TOKENS:   # 토큰 상한: 넘치는 청크부터 뺀다 (첫 청크는 항상 넣음)
             keep_k = []
@@ -960,11 +1014,27 @@ def _ask(q, chunks, llm, model, N, ui_mod=None):
             order = keep_k
         collected = {k: pool[k] for k in order if k in pool}
         log.append(f"walk: 노드 {len(reached)}개, 근거 {len(collected)}개")
+        # 진단용: 근거 노드마다 입구에서 몇 걸음, 지나온 다리 중 가장 큰 이웃 수, 출발 입구와 그 점수
+        entry_score = {n: "name" for n in name_start}
+        for cid, sc in hits:
+            for n in chunks.by_id[cid]["node_ids"]:
+                entry_score.setdefault(n, sc)
+
+        def trace(n):
+            deg, cur, steps = 0, n, 0
+            while cur in walk.via_of and steps < 10:
+                cur, d = walk.via_of[cur]
+                deg, steps = max(deg, d), steps + 1
+            return {"hop": walk.hop_of.get(n, 0), "max_bridge": deg, "root": short(cur),
+                    "root_score": entry_score.get(cur, "other")}
+        path_meta = {short(n): trace(n) for c in collected.values() for n in c["node_ids"]}
         stages = {"entry": [short(n) for n in start], "reached": [short(n) for n in reached],
                   "evidence": sorted({short(n) for c in collected.values() for n in c["node_ids"]}),
                   # 근거 청크 순서대로 (채점: 정답 청크 비율, 첫 정답 순위, 토큰)
                   "evidence_chunks": [{"id": short(k), "nodes": [short(n) for n in c["node_ids"]],
-                                       "tokens": n_tokens(c["text"])} for k, c in collected.items()]}
+                                       "tokens": n_tokens(c["text"]), "merged": bool(c.get("merged"))}
+                                      for k, c in collected.items()],
+                  "path_meta": path_meta}
         if NO_ANSWER:   # 단계별 채점용: 답변·코드 도구 LLM 을 부르지 않는다
             return {"question": q, "question_en": qe, "stages": stages, "log": log, "paths": paths}
         explore_code(llm, qe, collected, log)
