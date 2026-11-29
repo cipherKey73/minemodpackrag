@@ -71,7 +71,7 @@ copy .env.example .env
 .\.venv\Scripts\python.exe -m pipeline.qa_v2 data/pack.yaml "How do I get Inferium Essence?"
 ```
 
-## 시험해 본 질문 (2026-10-23, 깨끗한 폴더 + 빈 Neo4j DB 에서)
+## 시험해 본 질문 (깨끗한 폴더와 빈 Neo4j DB에서 실행)
 
 | 질문 | 결과 |
 |---|---|

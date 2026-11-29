@@ -52,7 +52,7 @@ venv/
 !/README.md
 # 문서 (파이프라인 설계·검색 개선 기록)
 !/docs/RAG_파이프라인_설계.md
-!/docs/eval_changelog.md
+!/docs/retrieval_experiments.md
 *.log
 
 # 시연용 작은 데이터셋 (라이선스상 재배포 가능한 모드만: demo/README.md 참고)

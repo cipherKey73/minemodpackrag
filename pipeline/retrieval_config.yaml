@@ -1,6 +1,6 @@
-# 검색·따라가기 설정 (qa_v2.py 가 읽음). 값은 채점(python -m pipeline.eval_v2)으로만 바꾼다.
-# 위 구역 = 지금 쓰는 값 (채점 최고값, 2026-10-23). 아래 experiments = 시험했지만 효과가 없어 꺼 둔 것.
-# 결과 기록: docs/eval_changelog.md. 한 번만 바꿔 보려면: --set 구역.키=값 (예: --set entry.k_bm25=10)
+# 검색·따라가기 설정 (qa_v2.py 가 읽음). 값은 채점(python -m pipeline.eval_v2)으로 비교해 정한다.
+# 위 구역 = 지금 쓰는 값 (채점 최고값). 아래 experiments = 시험했지만 효과가 없어 꺼 둔 것.
+# 실험 결과: docs/retrieval_experiments.md. 한 번만 바꿔 보려면: --set 구역.키=값 (예: --set entry.k_bm25=10)
 
 # ======================================== 쓰는 값 ========================================
 entry:
