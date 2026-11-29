@@ -1,4 +1,4 @@
-"""RAG 서비스 RAG 파이프라인 (LangGraph): collect -> retrieve -> generate.
+"""RAG 서비스 파이프라인 (LangGraph): collect -> retrieve -> generate.
 
 - collect  : 외부 문서 수집·색인 (프롬프트 1·2, service/collect.py)
 - retrieve : 근거 검색·병합. 선택 항목의 메타데이터 청크는 검색 없이 항상 넣고,

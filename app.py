@@ -1,4 +1,6 @@
-"""모드팩 RAG 서비스 화면 (Streamlit). 실행: .venv\\Scripts\\python.exe -m streamlit run app.py
+"""모드팩 RAG 서비스 화면 (Streamlit).
+
+실행: .venv\\Scripts\\python.exe -m streamlit run app.py
 준비: Neo4j 시작, .env 에 GMS_KEY, python -m service.items (항목 색인)
 """
 import time

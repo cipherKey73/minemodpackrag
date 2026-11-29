@@ -50,9 +50,8 @@ venv/
 /plans/
 *.md
 !/README.md
-# 제출 문서 (설계·대조표·테스트 결과·검색 개선 기록)
+# 문서 (파이프라인 설계·검색 개선 기록)
 !/docs/RAG_파이프라인_설계.md
-!/docs/테스트_결과.md
 !/docs/eval_changelog.md
 *.log
 

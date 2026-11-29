@@ -10,7 +10,7 @@ items:
   kind: Mod                      # chunks.jsonl 에서 항목으로 쓸 청크 종류
 
 documents:
-  bundle_kinds: [GuideEntry, Quest]   # 문서 묶음 (jar 가이드, 팩 퀘스트). 설계의 "제공된 문서 묶음"
+  bundle_kinds: [GuideEntry, Quest]   # 문서 묶음 (jar 가이드, 팩 퀘스트)
   chunk_size: 1000               # 글자 수
   chunk_overlap: 200
 
